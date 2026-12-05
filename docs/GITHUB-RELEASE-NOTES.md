@@ -1,41 +1,31 @@
-# REALBasic JSON v0.1.0
+# JSON for Classic Mac OS v0.1.0
 
-Native JSON parsing, editing, and serialization for REALbasic on Classic
-Mac OS. One PowerPC plug-in provides the `JSON` class for roots and nested values.
+Parse, edit, and write JSON in REALbasic projects on Classic PowerPC. One
+plug-in provides the `JSON` class for both documents and nested values.
 
-- Parse with `JSON.Parse(text)` and declare values with `Dim doc As JSON`.
-- Check syntax and UTF-8 with `IsValid`, `ErrorMessage`, and
-  `ErrorOffset`. The validator example shows both outcomes on Mac OS 9.
-- Create and inspect every JSON value type. Walk objects and arrays and
-  add, replace, insert, or remove entries.
-- Chain lookups through missing keys and indexes. Use `IsMissing` for absent
-  values and `IsNull` for explicit JSON null.
-- Reclaim unused edit storage while preserving existing nested views.
-  Read failures through `LastErrorMessage` and receive UTF-8-tagged strings.
-- Reuse space from replaced object members and array elements at the edit
-  limit. Retained views continue to own their original values.
-- Preserve exact number tokens through parsing, editing, and serialization.
-  Write compact JSON or use `ToString(True)` for indented output.
-- Traverse arrays and object members in order with linear work. Convert exact
-  whole numbers to Integers while retaining their original JSON spelling.
-- Reduce peak allocations when parsing large documents by sizing their
-  mutable pools and reusing dense decoded input.
+- Parse with `JSON.Parse(text)` and report syntax or UTF-8 errors with byte offsets.
+- Chain object and array lookups. Use `IsMissing` for an absent value and
+  `IsNull` for explicit JSON null.
+- Edit objects and arrays while preserving live nested views. Write compact
+  or indented JSON and retain the original spelling of numbers.
 
 ## Install
 
-Extract `REALBasic-JSON-v0.1.0.zip` and transfer `REALBasic-JSON.bin` to
-Classic Mac OS. Decode it with StuffIt Expander 6.0, then install the
-resulting `REALBasic JSON` in the REALbasic `Plugins` folder with the IDE closed.
+Download `REALBasic-JSON-v0.1.0.zip`, extract it, and transfer
+`REALBasic-JSON.bin` unchanged to a writable folder on the Classic Mac.
+Expand the MacBinary with StuffIt Expander 6, then place the decoded
+`REALBasic JSON` in REALbasic's `Plugins` folder and restart the IDE.
+Remove any older copy of the plug-in first.
 
-Verified with REALbasic 5.5.5 Classic on Mac OS 9.2.1 PowerPC under QEMU.
-The MacBinary was installed and exercised in IDE Run and three saved Classic
-PowerPC test apps.
+Use the named ZIP asset for installation. Keep the included license and
+third-party notices with the download.
 
-See the [API](API.md) and [checksums](RELEASES.md). The separate source ZIP
-includes the MIT project license and vendored yyjson.
+## Compatibility
 
-## Candidate status
+Tested with REALbasic 5.5.5 Classic on Mac OS 9.2.1 (PowerPC under QEMU), in
+the IDE and as saved PowerPC apps. The build uses project-owned runtime code
+and Classic system imports.
 
-The local binary candidate uses project-owned runtime code and Classic Mac OS
-system imports. See the [distribution terms](RELEASING.md#distribution-terms)
-for the compiled REALbasic SDK glue.
+Outer ZIP SHA-256
+
+`7f54073b09080907a847a1ce7dedd4b84e076521392187a52364ff09dbfad01d`

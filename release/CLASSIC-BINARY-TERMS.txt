@@ -1,0 +1,9 @@
+Classic binary license terms
+
+The MIT License above covers the original project code. The compiled
+REALbasic SDK glue is governed by the REAL Software Plug-In SDK agreement.
+See Third-Party Notices.txt for the component notices and the yyjson license.
+
+Use, transfer, and export of this binary are subject to applicable U.S.
+software export controls, including the Export Administration Regulations
+(15 CFR chapter VII, subchapter C).

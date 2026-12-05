@@ -19,5 +19,5 @@ Use IsMissing to check for a missing key or index in a chained lookup.
 Use IsNull to check for an explicit JSON null value.
 
 See the project README and API guide for UTF-8 handling, limits, and examples.
-LICENSE.txt covers the original project code. See Third-Party Notices.txt
-for the parser and build components.
+Keep LICENSE.txt and Third-Party Notices.txt with the plug-in. They contain
+the project license, Classic binary terms, and component notices.

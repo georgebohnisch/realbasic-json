@@ -23,19 +23,25 @@ def sha(data):
 
 
 def write_archive(path, members, compression):
+    mode = stat.S_IFREG | 0o644
     with zipfile.ZipFile(path, "x", allowZip64=False) as archive:
         for name, data in members.items():
             info = zipfile.ZipInfo(name, FIXED_DATE)
             info.create_system = 3
-            info.external_attr = (stat.S_IFREG | 0o644) << 16
+            info.external_attr = mode << 16
             archive.writestr(info, data, compress_type=compression)
 
     with zipfile.ZipFile(path) as archive:
-        if archive.namelist() != list(members) or archive.testzip() is not None:
+        if (archive.namelist() != list(members) or archive.comment
+                or archive.testzip() is not None):
             raise ValueError("ZIP inventory or CRC verification failed")
-        for name, expected in members.items():
-            if archive.read(name) != expected:
-                raise ValueError(f"ZIP member differs from source: {name}")
+        for info in archive.infolist():
+            if (info.date_time != FIXED_DATE or info.compress_type != compression
+                    or info.create_system != 3 or info.external_attr >> 16 != mode
+                    or info.extra or info.comment or info.flag_bits or info.is_dir()):
+                raise ValueError(f"Unexpected ZIP member metadata: {info.filename}")
+            if archive.read(info) != members[info.filename]:
+                raise ValueError(f"ZIP member differs from source: {info.filename}")
 
 
 def build_download(plugin, destination):
@@ -51,10 +57,12 @@ def build_download(plugin, destination):
 
         notices = (ROOT / "release" / "THIRD-PARTY-NOTICES.txt").read_bytes()
         yyjson_license = (ROOT / "third_party" / "yyjson" / "LICENSE").read_bytes()
+        project_license = (ROOT / "LICENSE").read_bytes()
+        binary_terms = (ROOT / "release" / "CLASSIC-BINARY-TERMS.txt").read_bytes()
         members = {
             BINARY_NAME: binary,
             "Read Me.txt": (ROOT / "release" / "CLASSIC-README.txt").read_bytes(),
-            "LICENSE.txt": (ROOT / "LICENSE").read_bytes(),
+            "LICENSE.txt": project_license + b"\n" + binary_terms,
             "Third-Party Notices.txt": notices + b"\n" + yyjson_license,
         }
         members["SHA256SUMS.txt"] = "".join(
