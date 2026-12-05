@@ -17,6 +17,7 @@ docs/images/json-valid.png
 examples/FirstDocument.rb.txt
 examples/JSONValidator.xml
 release/BUILD-LOCK.json
+release/CLASSIC-BINARY-TERMS.txt
 release/CLASSIC-README.txt
 release/SOURCE-ALLOWLIST.txt
 release/THIRD-PARTY-NOTICES.txt

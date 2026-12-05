@@ -2,8 +2,8 @@
 
 The versioned ZIP uses the same MacBinary III transport as REALBasic TLS.
 MacBinary carries the data fork, resource fork, and Finder type and creator.
-The outer ZIP contains one plug-in, installation text, the project license,
-third-party notices, and a member checksum list.
+The outer ZIP contains one plug-in, installation text, the project MIT license
+with the Classic binary terms, third-party notices, and a member checksum list.
 
 ## Prepare the ZIP
 
@@ -24,6 +24,10 @@ checks the `PLPC` 128 PowerPC resource and `RBPl/RBv2` metadata, runs a
 MacBinary decode on the host, and verifies the finished ZIP and member
 checksums. The source tool reads only the
 [release source inventory](../release/SOURCE-ALLOWLIST.txt).
+
+The versioned MacBinary ZIP is the GitHub release attachment. The source ZIP
+and outer checksum list are local verification artifacts. GitHub generates
+source archives from the tagged commit.
 
 ## Install and verify in Classic
 

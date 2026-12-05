@@ -4,10 +4,11 @@ Third-Party Notices
 yyjson 0.11.1 is included under its MIT license below. The build uses a
 Classic CodeWarrior compatibility change to the vendored header.
 
-The plug-in contains compiled REALbasic SDK glue from a locally supplied
-SDK. That glue retains its owner's terms. The original project MIT
-license covers the plug-in code and the Classic runtime compatibility code.
-Transfer and export are subject to applicable U.S. software export regulations.
+Compiled REALbasic Plug-In SDK resolver and entry glue
+Copyright 1997-2004 REAL Software Inc. All rights reserved.
+
+The download includes this glue in object-code form under the REAL Software
+Plug-In SDK agreement. See the Classic binary license terms in LICENSE.txt.
 
 yyjson
 ------
