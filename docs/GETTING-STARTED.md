@@ -21,7 +21,7 @@ its **Action** event.
 
 ```realbasic
 Dim doc As JSON
-doc = JSON.Parse("{""name"":""Ada"",""items"":[1,2]}")
+doc = JSON.Parse("{""name"":""Avya"",""items"":[1,2]}")
 If doc.IsValid Then
   MsgBox doc.Value("name").StringValue
 Else
@@ -29,7 +29,7 @@ Else
 End If
 ```
 
-Run the project and click the button. It displays **Ada**. To try editing
+Run the project and click the button. It displays **Avya**. To try editing
 and pretty output, use the [first document example](../examples/FirstDocument.rb.txt).
 
 ## Read optional values

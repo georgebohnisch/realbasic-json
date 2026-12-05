@@ -9,7 +9,7 @@ Classic PowerPC plug-in for REALbasic 5.5.5
 4. Relaunch REALbasic. In a PushButton Action, try:
 
    Dim doc As JSON
-   doc = JSON.Parse("{""name"":""Ada""}")
+   doc = JSON.Parse("{""name"":""Avya""}")
    If doc.IsValid Then MsgBox doc.Value("name").StringValue
 
 The MacBinary file carries the resource fork required by Classic Mac OS.
