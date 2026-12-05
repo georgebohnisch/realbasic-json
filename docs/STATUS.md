@@ -11,10 +11,17 @@ Tested with StuffIt Expander 6.0 and REALbasic 5.5.5 Classic on Mac OS
 | CodeWarrior 8.3 build | Zero errors and 1,733 duplicate Apple import warnings. The link map identified project-owned runtime routines, and the PowerPC loader listed `InterfaceLib` as its sole import library. |
 | Full API in the IDE | The expanded smoke project passed creation, numeric conversions, enumeration, array and object editing, cloning, a large array round trip, and syntax and UTF-8 rejection. |
 | Sustained edits | The reliability project passed 12,000 edits through a detached nested view. It also verified that related views stayed live, releasing a view restored capacity, rejected operations reported an error, and returned text carried the UTF-8 encoding. |
-| Standalone | The full smoke and reliability projects both passed as saved Classic PowerPC apps launched from Finder with REALbasic closed. |
+| Indexed traversal in the IDE | The traversal project walked 4,097 array entries and 4,097 object members, then verified reads after alias edits and compaction, exact Integer conversion, retained parsed text, and MacRoman input converted to UTF-8. |
+| Standalone | The full smoke, reliability, and traversal projects passed as saved Classic PowerPC apps launched from Finder with REALbasic closed. The traversal stress test used an 8 MiB preferred partition in Finder after the 4 MiB build reached its limit at the large-string check. |
 | Compatibility | The older smoke project passed `JSON.Parse`, `JSONParse`, `New JSON`, exact numbers, lookup, and output. |
 | Examples | The Infinite Loop example appended iBook and displayed the indented result. The [validator](GETTING-STARTED.md#validate-json) accepted that document and reported an error at byte 219 after the closing brace was removed. |
-| Host | Strict C89 compilation and sanitizer checks passed, including compaction, view lifetime, and the edit and output limits. The parser also produced permitted outcomes for all 318 cases in the pinned [JSONTestSuite corpus](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). |
+| Host | Strict C89 and sanitizer checks passed. All 20,000 decimal conversions checked against exact decimal arithmetic matched. The parser also produced permitted outcomes for all 318 cases in the pinned [JSONTestSuite corpus](https://github.com/nst/JSONTestSuite/tree/1ef36fa01286573e846ac449e8683f8833c5b26a/test_parsing). |
+
+The host benchmark showed roughly linear scaling for sequential walks. For
+inputs near 1 MiB, tracked peak allocations fell from 10.93 to 9.88 MB for a
+dense numeric array and from 4.53 to 3.56 MB for large strings. The host
+measurements used Classic-style reallocation and excluded the caller's input.
+The parser's immutable and editable trees still overlap during parsing.
 
 The tested platform is the QEMU PowerPC guest described above. See the
 [API limits](API.md#limits) and the [release record](RELEASES.md) for the

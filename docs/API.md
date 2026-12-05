@@ -21,7 +21,8 @@ the other factories can be called with `JSON.` directly in REALbasic 5.5.5.
 A parse or scalar conversion error yields a `JSON` value with `IsValid`
 false. Read `ErrorMessage` and `ErrorOffset`. The offset is a zero-based byte
 position for parse errors. A missing lookup returns `Nil`. Explicit JSON
-null returns a valid `JSON` value with `IsNull` true.
+null returns a valid `JSON` value with `IsNull` true. Check an optional
+lookup for `Nil` before reading its children.
 
 ## Inspect and read
 
@@ -38,14 +39,16 @@ null returns a valid `JSON` value with `IsNull` true.
 | `IntegerValue As Integer`, `DoubleValue As Double` | Read a number as a native value. Failed conversions yield zero. |
 | `TryInteger(ByRef Result As Integer) As Boolean`, `TryDouble(ByRef Result As Double) As Boolean` | Convert with a success check. The result variable changes on success. |
 
-`TryInteger` accepts integer tokens in the signed 32-bit range. A number
-with a decimal point or exponent can be read through `TryDouble` or
-`NumberToken`. `TryDouble` can round values and reports failure for a number
-outside the finite Double range.
+`TryInteger` accepts exact whole numbers in the signed 32-bit range,
+including decimal and exponent spellings such as `5.0` and `1000e-3`.
+It preserves the original `NumberToken` and rejects fractional values.
+`TryDouble` can round values and reports failure for a number outside the
+finite Double range.
 
 Parsed objects can contain duplicate keys. `Value(key)` reads the first
 match. `KeyAt` and `MemberAt` allow enumeration of every member. Use `Count`
 to bound the indexes, since the empty string is a valid object key.
+Sequential indexed reads on the same view advance through the container.
 
 ## Edit and serialize
 
@@ -72,6 +75,9 @@ Read `LastErrorMessage` immediately after a rejected edit or failed
 property. Parse diagnostics are available through `ErrorMessage` and
 `ErrorOffset`.
 
+For a Classic Mac OS dialog, use the line-break conversion in the
+[first document example](../examples/FirstDocument.rb.txt).
+
 ```realbasic
 Dim doc As JSON
 Dim items As JSON
@@ -90,8 +96,10 @@ Pass UTF-8 bytes for parse input, keys, and strings. Use
 `ConvertEncoding(text, Encodings.UTF8)` for text read from a MacRoman
 control. Returned strings carry the UTF-8 encoding in REALbasic.
 
-Parse input is limited to 1 MiB and 64 container levels. The document
-allows 128 KiB of storage growth above its initial tree. Edits reclaim
+Parse input is limited to 1 MiB and 64 container levels. On Classic Mac OS,
+the application's memory partition must also fit the parsed document and
+temporary allocations. The document allows 128 KiB of storage growth above
+its initial tree. Edits reclaim
 unused storage automatically when needed. Live values, including removed
 subtrees held by a view, count toward the limit. Release unused views or
 remove values to recover space. `Clone` starts with its own storage budget.

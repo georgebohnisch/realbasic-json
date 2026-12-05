@@ -22,8 +22,9 @@ clang -std=c89 -pedantic-errors -Wall -Wextra -Werror \
 The host test covers construction, exact numeric tokens and checked
 conversions, nested lookup, member order, duplicate keys, object and array
 edits, clone independence, embedded NUL, UTF-8 validation, compact and pretty
-serialization, parse errors, edit-storage reclamation, live views,
-and the input, output, and depth bounds.
+serialization, parse errors, edit-storage reclamation, indexed traversal,
+and the input, output, and depth bounds. Keep assertions enabled when
+compiling the test program.
 
 ## Private Classic PPC build
 
@@ -73,6 +74,10 @@ Generate the expanded smoke project by adding
 `--source tests/JSONFullSmoke.rb.txt --name "RBJSON Full PPC"` to the XML
 generator command. In REALbasic's Build Settings select Mac OS 8–9
 (Classic), then choose File > Build Application.
+
+For `JSONTraversal.rb.txt`, give the saved app 8192 K of preferred memory
+in Finder's Get Info window under Memory. The stress test includes a
+128 KiB string and retains a view of it across edits and compaction.
 
 For the versioned download, use [Classic packaging](DOWNLOAD-PACKAGING.md).
 See the [release record](RELEASES.md) for the MacBinary ZIP and the

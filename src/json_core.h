@@ -62,10 +62,10 @@ void rbjson_release_view(rbjson_view *view);
 /* The view is stable. Borrow its value again after any edit. */
 rbjson_value *rbjson_view_value(rbjson_view *view);
 rbjson_value *rbjson_get_key(rbjson_value *value, const char *key, size_t length);
-rbjson_value *rbjson_get_index(rbjson_value *value, long index);
+rbjson_value *rbjson_get_index(rbjson_view *array, long index);
 size_t rbjson_count(rbjson_value *value);
-const char *rbjson_key_at(rbjson_value *object, long index, size_t *length);
-rbjson_value *rbjson_member_at(rbjson_value *object, long index);
+const char *rbjson_key_at(rbjson_view *object, long index, size_t *length);
+rbjson_value *rbjson_member_at(rbjson_view *object, long index);
 int rbjson_has_key(rbjson_value *value, const char *key, size_t length);
 int rbjson_is_null(rbjson_value *value);
 int rbjson_is_valid_utf8(const char *bytes, size_t length);

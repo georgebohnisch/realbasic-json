@@ -13,10 +13,12 @@
 
 struct rbjson_doc {
     yyjson_mut_doc *tree;
+    char *borrowed_input;
     unsigned long references;
     rbjson_view *views;
     size_t storage_used;
     size_t storage_limit;
+    unsigned long revision;
     int can_reclaim;
     int has_detached_views;
 };
@@ -27,10 +29,13 @@ struct rbjson_view {
     rbjson_view *next;
     rbjson_view **link;
     unsigned enclosing_depth;
+    rbjson_value *cursor;
+    size_t cursor_index;
+    unsigned long cursor_revision;
 };
 
 static rbjson_value default_null = { YYJSON_TYPE_NULL, { 0 }, NULL };
-static rbjson_view default_view = { NULL, &default_null, NULL, NULL, 0 };
+static rbjson_view default_view = { NULL, &default_null, NULL, NULL, 0, NULL, 0, 0 };
 static int measure_copy(rbjson_value *value, unsigned levels, size_t *remaining);
 
 static void error_set(rbjson_error *error, size_t offset, const char *message)
@@ -57,10 +62,12 @@ static rbjson_doc *own_tree(yyjson_mut_doc *tree)
         return NULL;
     }
     doc->tree = tree;
+    doc->borrowed_input = NULL;
     doc->references = 1;
     doc->views = NULL;
     doc->storage_used = (size_t)-1 - remaining;
     doc->storage_limit = doc->storage_used + RBJSON_MAX_EDIT_BYTES;
+    doc->revision = 0;
     doc->can_reclaim = 0;
     doc->has_detached_views = 0;
     return doc;
@@ -104,11 +111,78 @@ static int depth_ok(const char *bytes, size_t length, size_t *bad_offset)
     return 1;
 }
 
+static size_t decoded_text_size(yyjson_doc *doc)
+{
+    /* The immutable yyjson tree stores all its values and keys in order. */
+    yyjson_val *values = yyjson_doc_get_root(doc);
+    size_t count = yyjson_doc_get_val_count(doc);
+    size_t bytes = 0;
+    size_t i;
+    for (i = 0; i < count; ++i) {
+        if (yyjson_is_str(values + i) || yyjson_is_raw(values + i))
+            bytes += yyjson_get_len(values + i) + 1;
+    }
+    return bytes;
+}
+
+static yyjson_mut_val *copy_borrowing_text(yyjson_mut_doc *tree, yyjson_val *value)
+{
+    if (yyjson_is_arr(value)) {
+        yyjson_mut_val *array = yyjson_mut_arr(tree);
+        yyjson_arr_iter iter = yyjson_arr_iter_with(value);
+        yyjson_val *child;
+        if (!array) return NULL;
+        while ((child = yyjson_arr_iter_next(&iter)) != NULL) {
+            yyjson_mut_val *copy = copy_borrowing_text(tree, child);
+            if (!copy || !yyjson_mut_arr_append(array, copy)) return NULL;
+        }
+        return array;
+    }
+    if (yyjson_is_obj(value)) {
+        yyjson_mut_val *object = yyjson_mut_obj(tree);
+        yyjson_obj_iter iter = yyjson_obj_iter_with(value);
+        yyjson_val *key;
+        if (!object) return NULL;
+        while ((key = yyjson_obj_iter_next(&iter)) != NULL) {
+            yyjson_mut_val *copy_key = yyjson_mut_strn(tree, yyjson_get_str(key), yyjson_get_len(key));
+            yyjson_mut_val *copy = copy_borrowing_text(tree, yyjson_obj_iter_get_val(key));
+            if (!copy_key || !copy || !yyjson_mut_obj_add(object, copy_key, copy)) return NULL;
+        }
+        return object;
+    }
+    if (yyjson_is_str(value)) return yyjson_mut_strn(tree, yyjson_get_str(value), yyjson_get_len(value));
+    if (yyjson_is_raw(value)) return yyjson_mut_rawn(tree, yyjson_get_raw(value), yyjson_get_len(value));
+    return yyjson_val_mut_copy(tree, value);
+}
+
+static yyjson_mut_doc *copy_large_input(yyjson_doc *parsed, size_t text_bytes, int borrow)
+{
+    yyjson_mut_doc *tree = yyjson_mut_doc_new(NULL);
+    yyjson_val *source = yyjson_doc_get_root(parsed);
+    yyjson_mut_val *root;
+    if (!tree) return NULL;
+    yyjson_mut_doc_set_val_pool_size(tree, yyjson_doc_get_val_count(parsed));
+    if (!borrow && text_bytes) yyjson_mut_doc_set_str_pool_size(tree, text_bytes);
+    root = borrow ? copy_borrowing_text(tree, source) : yyjson_val_mut_copy(tree, source);
+    if (!root) {
+        yyjson_mut_doc_free(tree);
+        return NULL;
+    }
+    yyjson_mut_doc_set_root(tree, root);
+    /* The large initial reservation is only for copying the parsed tree. */
+    yyjson_mut_doc_set_val_pool_size(tree, 16);
+    yyjson_mut_doc_set_str_pool_size(tree, 256);
+    return tree;
+}
+
 rbjson_doc *rbjson_parse(const char *bytes, size_t length, rbjson_error *error)
 {
     yyjson_doc *parsed;
+    yyjson_mut_doc *tree = NULL;
     yyjson_read_err read_error;
     rbjson_doc *doc;
+    char *input;
+    int borrow = 0;
     size_t bad_offset = 0;
     error_set(error, 0, "");
     if (!bytes || !length) {
@@ -123,14 +197,35 @@ rbjson_doc *rbjson_parse(const char *bytes, size_t length, rbjson_error *error)
         error_set(error, bad_offset, "JSON nesting exceeds 64 levels");
         return NULL;
     }
-    parsed = yyjson_read_opts((char *)bytes, length, YYJSON_READ_NUMBER_AS_RAW,
+    input = (char *)malloc(length + YYJSON_PADDING_SIZE);
+    if (!input) {
+        error_set(error, 0, "Out of memory buffering JSON input");
+        return NULL;
+    }
+    memcpy(input, bytes, length);
+    memset(input + length, 0, YYJSON_PADDING_SIZE);
+    parsed = yyjson_read_opts(input, length, YYJSON_READ_NUMBER_AS_RAW | YYJSON_READ_INSITU,
                               NULL, &read_error);
     if (!parsed) {
         error_set(error, read_error.pos, read_error.msg);
+        free(input);
         return NULL;
     }
-    doc = own_tree(yyjson_doc_mut_copy(parsed, NULL));
+    if (length >= 65536U) {
+        size_t text_bytes = decoded_text_size(parsed);
+        /* Retain the decoded input only when little of it would go unused. */
+        borrow = length - 4096U <= text_bytes;
+        tree = copy_large_input(parsed, text_bytes, borrow);
+    }
+    if (!tree) {
+        /* A fragmented heap can still have room for the ordinary chunks. */
+        borrow = 0;
+        tree = yyjson_doc_mut_copy(parsed, NULL);
+    }
     yyjson_doc_free(parsed);
+    doc = own_tree(tree);
+    if (doc && borrow) doc->borrowed_input = input;
+    else free(input);
     if (!doc) {
         error_set(error, 0, "Out of memory copying JSON document");
     }
@@ -241,6 +336,7 @@ void rbjson_release(rbjson_doc *doc)
 {
     if (doc && --doc->references == 0) {
         yyjson_mut_doc_free(doc->tree);
+        free(doc->borrowed_input);
         free(doc);
     }
 }
@@ -259,6 +355,9 @@ static rbjson_view *new_view(rbjson_doc *doc, rbjson_value *value, unsigned dept
     view->doc = doc;
     view->value = value;
     view->enclosing_depth = depth;
+    view->cursor = NULL;
+    view->cursor_index = 0;
+    view->cursor_revision = 0;
     view->link = &doc->views;
     view->next = doc->views;
     if (view->next) view->next->link = &view->next;
@@ -304,10 +403,46 @@ rbjson_value *rbjson_get_key(rbjson_value *value, const char *key, size_t length
     return value && key ? yyjson_mut_obj_getn(value, key, length) : NULL;
 }
 
-rbjson_value *rbjson_get_index(rbjson_value *value, long index)
+/* A mutation through any alias invalidates cursors for the document.
+   Compaction also invalidates them because it moves the native nodes. */
+static void advance_revision(rbjson_doc *doc)
 {
-    if (!value || index < 0) return NULL;
-    return yyjson_mut_arr_get(value, (size_t)index);
+    rbjson_view *view;
+    if (++doc->revision == 0) {
+        for (view = doc->views; view; view = view->next) view->cursor = NULL;
+    }
+}
+
+static rbjson_value *indexed_entry(rbjson_view *view, long index, int object)
+{
+    rbjson_value *container = rbjson_view_value(view);
+    rbjson_value *entry;
+    size_t count = object ? yyjson_mut_obj_size(container) : yyjson_mut_arr_size(container);
+    size_t offset = 0;
+    if (index < 0 || (size_t)index >= count) return NULL;
+    if (view->cursor_revision == view->doc->revision && view->cursor &&
+        view->cursor_index <= (size_t)index) {
+        entry = view->cursor;
+        offset = view->cursor_index;
+    } else if (object) {
+        yyjson_mut_obj_iter iter = yyjson_mut_obj_iter_with(container);
+        entry = yyjson_mut_obj_iter_next(&iter);
+    } else {
+        entry = yyjson_mut_arr_get_first(container);
+    }
+    for (; offset < (size_t)index; ++offset) {
+        entry = entry->next;
+        if (object) entry = entry->next; /* Object keys and values alternate. */
+    }
+    view->cursor = entry;
+    view->cursor_index = offset;
+    view->cursor_revision = view->doc->revision;
+    return entry;
+}
+
+rbjson_value *rbjson_get_index(rbjson_view *array, long index)
+{
+    return indexed_entry(array, index, 0);
 }
 
 size_t rbjson_count(rbjson_value *value)
@@ -317,23 +452,14 @@ size_t rbjson_count(rbjson_value *value)
     return 0;
 }
 
-static yyjson_mut_val *object_key_at(rbjson_value *object, long index)
+const char *rbjson_key_at(rbjson_view *object, long index, size_t *length)
 {
-    yyjson_mut_obj_iter iter;
-    if (index < 0 || (size_t)index >= yyjson_mut_obj_size(object)) return NULL;
-    iter = yyjson_mut_obj_iter_with(object);
-    while (index-- > 0) yyjson_mut_obj_iter_next(&iter);
-    return yyjson_mut_obj_iter_next(&iter);
+    return rbjson_string_bytes(indexed_entry(object, index, 1), length);
 }
 
-const char *rbjson_key_at(rbjson_value *object, long index, size_t *length)
+rbjson_value *rbjson_member_at(rbjson_view *object, long index)
 {
-    return rbjson_string_bytes(object_key_at(object, index), length);
-}
-
-rbjson_value *rbjson_member_at(rbjson_value *object, long index)
-{
-    yyjson_mut_val *key = object_key_at(object, index);
+    rbjson_value *key = indexed_entry(object, index, 1);
     return key ? yyjson_mut_obj_iter_get_val(key) : NULL;
 }
 
@@ -414,22 +540,72 @@ int rbjson_get_bool(rbjson_value *value)
     return yyjson_mut_get_bool(value);
 }
 
+static long read_decimal_exponent(const char *text, size_t length)
+{
+    const unsigned long limit = (unsigned long)RBJSON_MAX_INPUT_BYTES + 10;
+    unsigned long magnitude = 0;
+    int negative = text[0] == '-';
+    size_t i;
+    for (i = (size_t)(negative || text[0] == '+'); i < length; ++i) {
+        unsigned long digit = (unsigned long)(text[i] - '0');
+        /* Beyond this exponent, even the longest allowed significand
+           cannot bring a nonzero value back into the Integer range. */
+        if (magnitude > (limit - digit) / 10) {
+            magnitude = limit;
+            break;
+        }
+        magnitude = magnitude * 10 + digit;
+    }
+    return negative ? -(long)magnitude : (long)magnitude;
+}
+
 int rbjson_try_integer(rbjson_value *value, long *result)
 {
     const char *token;
     size_t length, i;
     unsigned long magnitude = 0;
-    unsigned long limit, digit;
+    unsigned long limit;
+    long fraction = 0;
+    long zeroes = 0;
+    int decimal = 0;
     int negative;
     token = rbjson_number_bytes(value, &length);
     if (!token || !result || !length) return 0;
     negative = token[0] == '-';
     limit = negative ? 2147483648UL : 2147483647UL;
     for (i = (size_t)negative; i < length; ++i) {
-        if (token[i] < '0' || token[i] > '9') return 0;
-        digit = (unsigned long)(token[i] - '0');
+        char c = token[i];
+        unsigned long digit;
+        if (c == 'e' || c == 'E') break;
+        if (c == '.') {
+            decimal = 1;
+            continue;
+        }
+        if (c < '0' || c > '9') return 0;
+        if (decimal) ++fraction;
+        digit = (unsigned long)(c - '0');
+        if (!digit) {
+            if (magnitude) ++zeroes;
+            continue;
+        }
+        while (zeroes > 0) {
+            if (magnitude > limit / 10) return 0;
+            magnitude *= 10;
+            --zeroes;
+        }
         if (magnitude > (limit - digit) / 10) return 0;
         magnitude = magnitude * 10 + digit;
+    }
+    if (magnitude) {
+        long exponent = i < length
+            ? read_decimal_exponent(token + i + 1, length - i - 1) : 0;
+        /* Only trailing zeroes can be removed without rounding. */
+        zeroes += exponent - fraction;
+        if (zeroes < 0) return 0;
+        while (zeroes-- > 0) {
+            if (magnitude > limit / 10) return 0;
+            magnitude *= 10;
+        }
     }
     *result = negative && magnitude ? -(long)(magnitude - 1) - 1 : (long)magnitude;
     return 1;
@@ -600,8 +776,11 @@ static int compact(rbjson_doc *doc)
     doc->storage_used = doc->storage_limit - remaining;
     doc->can_reclaim = 0;
     doc->has_detached_views = detached;
+    advance_revision(doc);
     free(map.entries);
     yyjson_mut_doc_free(old_tree);
+    free(doc->borrowed_input);
+    doc->borrowed_input = NULL;
     return 1;
 
 failure:
@@ -664,6 +843,7 @@ static rbjson_result set_member(rbjson_view *object, const char *key, size_t key
         return RBJSON_OUT_OF_MEMORY;
     }
     if (yyjson_mut_obj_size(object->value) <= count) doc->can_reclaim = 1;
+    advance_revision(doc);
     return RBJSON_OK;
 }
 
@@ -701,6 +881,7 @@ static rbjson_result set_element(rbjson_view *array, long index, rbjson_view *it
     updated = copy && (replace ? yyjson_mut_arr_replace(array->value, (size_t)index, copy) != NULL
                                : yyjson_mut_arr_insert(array->value, copy, (size_t)index));
     if (replace || !updated) doc->can_reclaim = 1;
+    if (updated) advance_revision(doc);
     return updated ? RBJSON_OK : RBJSON_OUT_OF_MEMORY;
 }
 
@@ -720,6 +901,7 @@ rbjson_result rbjson_remove_key(rbjson_view *object, const char *key, size_t len
     if (!key || !rbjson_is_valid_utf8(key, length)) return RBJSON_INVALID_UTF8;
     if (!yyjson_mut_obj_remove_keyn(object->value, key, length)) return RBJSON_MISSING_KEY;
     object->doc->can_reclaim = 1;
+    advance_revision(object->doc);
     return RBJSON_OK;
 }
 
@@ -728,6 +910,7 @@ rbjson_result rbjson_remove_index(rbjson_view *array, long index)
     if (!yyjson_mut_is_arr(rbjson_view_value(array))) return RBJSON_EXPECT_ARRAY;
     if (index < 0 || !yyjson_mut_arr_remove(array->value, (size_t)index)) return RBJSON_BAD_INDEX;
     array->doc->can_reclaim = 1;
+    advance_revision(array->doc);
     return RBJSON_OK;
 }
 
@@ -737,7 +920,10 @@ rbjson_result rbjson_clear(rbjson_view *container)
     size_t count = rbjson_count(value);
     if (!yyjson_mut_arr_clear(value) && !yyjson_mut_obj_clear(value))
         return RBJSON_EXPECT_CONTAINER;
-    if (count) container->doc->can_reclaim = 1;
+    if (count) {
+        container->doc->can_reclaim = 1;
+        advance_revision(container->doc);
+    }
     return RBJSON_OK;
 }
 

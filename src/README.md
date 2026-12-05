@@ -12,6 +12,10 @@
 The REALbasic adapter owns stable views into the native document. During
 compaction the core copies the live tree and any removed subtrees held by
 views, then updates their native pointers before releasing the old storage.
+A document revision invalidates indexed cursors after edits and compaction.
+For large parses, the core sizes the mutable pools from the parsed document.
+Dense decoded input can back raw number tokens and strings until the next
+compaction copies those bytes into the mutable pool.
 
 The adapter registers `JSON()` as a global factory. In a call like
 `JSON.Parse(text)`, REALbasic evaluates the factory and calls the instance

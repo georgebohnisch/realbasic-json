@@ -32,8 +32,9 @@ check for a missing key or index.
   characters are preserved in values and keys. Returned strings carry the
   UTF-8 encoding in REALbasic.
 - **Numbers.** `NumberToken` and serialization preserve the original number
-  text, including large integers. `TryInteger` checks the Classic REALbasic
-  Integer range. `TryDouble` has the usual floating-point rounding.
+  text, including large integers. `TryInteger` accepts exact whole numbers
+  in the Classic REALbasic Integer range. `TryDouble` has the usual
+  floating-point rounding.
 - **Limits.** Parse input is capped at 1 MiB and 64 container levels. The
   plug-in reclaims unused edit storage as needed and caps the size of
   serialized output. Read `LastErrorMessage` if an edit or write fails.

@@ -38,6 +38,7 @@ tests/JSONNullPretty.rb.txt
 tests/JSONParseError.rb.txt
 tests/JSONReliability.rb.txt
 tests/JSONSmoke.rb.txt
+tests/JSONTraversal.rb.txt
 tests/host_core.c
 third_party/yyjson/LICENSE
 third_party/yyjson/yyjson.c

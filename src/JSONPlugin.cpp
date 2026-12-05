@@ -174,21 +174,21 @@ static REALobject valueKey(REALobject self, REALstring key)
 static REALobject valueIndex(REALobject self, long index)
 {
     rbjson_view *parent = viewOf(self);
-    rbjson_value *value = rbjson_get_index(rbjson_view_value(parent), index);
+    rbjson_value *value = rbjson_get_index(parent, index);
     return wrap(rbjson_child_view(parent, value), NULL);
 }
 
 static REALobject memberAt(REALobject self, long index)
 {
     rbjson_view *parent = viewOf(self);
-    rbjson_value *value = rbjson_member_at(rbjson_view_value(parent), index);
+    rbjson_value *value = rbjson_member_at(parent, index);
     return wrap(rbjson_child_view(parent, value), NULL);
 }
 
 static REALstring keyAt(REALobject self, long index)
 {
     size_t length = 0;
-    const char *key = rbjson_key_at(valueOf(self), index, &length);
+    const char *key = rbjson_key_at(viewOf(self), index, &length);
     return resultString(key, length);
 }
 

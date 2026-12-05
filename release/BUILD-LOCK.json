@@ -5,7 +5,7 @@
   "release_name": "REALBasic JSON",
   "finder_type_creator": "RBPl/RBv2",
   "classic_code_resource": "PLPC 128",
-  "resource_sha256": "1d5911e602023b57840192ff0e14c31ff4f2541049567310e79f795e4eb6705d",
+  "resource_sha256": "967f656ba5564028ade78376417d45578ac1e8772cdef32cb177475095253f9a",
   "product": "REALBasic JSON",
   "yyjson_tag": "0.11.1",
   "files": {
@@ -17,7 +17,7 @@
     "Includes/REALplugin.h": "ae12d8cfb06d6684855db8244ff7648f8471ac1e7618e3d13d9337b60b05eeca",
     "Includes/WinHeader++.h": "fbd5b3eb8cb1563c380671b75dffde585e9b8d8cbdf7063c7c4f30f5a3fcc4bf",
     "Includes/json_build_config.h": "cb5e9980f8536d3b61bc9ff2fb134901e6c975934529ebbb4cde9c19a5beae70",
-    "Includes/json_core.h": "fd6e6709f7281c68c04c8e0df5a9cbed90ca1cf52516bbb02c2fa7d45454034e",
+    "Includes/json_core.h": "8f4966a630693946e173f963bb9146b19a1a2dd5317b641d3b2e4b2ae323b34b",
     "Includes/rb_plugin.h": "82a18175ac4b4332b635ed642717e9da1b13b88c12710d6eab064d4e12e6b5cf",
     "Includes/winheader.h": "01c95ee1db6e9b4bdb5ff1c087b35f61a1173555c2862e508ed61bc07f9ba6e6",
     "Includes/yyjson.h": "afdbacab0f8eccbf623ef38a3c4964e96f77e0ef61c33e1eda040b761a54adc4",
@@ -26,8 +26,8 @@
     "RBJSONClassic.xml": "ee442b088d6b9320586afafa329453fde9c2c3598c25d6e2f2e542e075aa8c50",
     "Sources/ClassicCFM.c": "74cf8021f6ba77d1a9fec38f9e4a2e53d5955cd480d9c1ffd11721f76f648b59",
     "Sources/ClassicRuntime.c": "26e0554b6eac91605f44e6b891d0e784f98f77932806588382f57e018f0f19a4",
-    "Sources/JSONPlugin.cpp": "6980a19b3337709ab20b418249cd20f3ca8e55ff59a4ed2a70115b41feae0402",
-    "Sources/json_core.c": "002d338576a7c84bc1b287e0d95cc618f17a67fd9023ecc01623de52218f49ff",
+    "Sources/JSONPlugin.cpp": "3d468912c198ec21ad0c6170b317b2506c9498eec408557b2c41d7f5861143d1",
+    "Sources/json_core.c": "ba6d3fe66ccee4b8c637a485ba1ee94588d419f1863d5d0ddaf7fdd9d2d2f8b2",
     "Sources/yyjson.c": "20a4c5579ac663b66b7ab81174896aec42780bdb5cd76512d2cbc7e8551baa4e",
     "dependency-notices/yyjson-LICENSE": "45e384d3d52c73cba3a64d6e6c25d47cd738cd8a55c30629e3201046eda62947"
   },

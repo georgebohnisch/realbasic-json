@@ -1,0 +1,121 @@
+' PushButton Action for indexed traversal, exact Integer reads, and parser storage.
+Dim doc As JSON
+Dim items As JSON
+Dim itemAlias As JSON
+Dim members As JSON
+Dim memberAlias As JSON
+Dim value As JSON
+Dim held As JSON
+Dim text As String
+Dim roman As String
+Dim integral As Integer
+Dim i As Integer
+
+text = "1,"
+For i = 1 To 12
+  text = text + text
+Next
+items = JSON.Parse("[" + text + "1]")
+If Not items.IsValid Or items.Count <> 4097 Then
+  MsgBox "FAIL: array traversal input"
+  Return
+End If
+For i = 0 To items.Count - 1
+  If items.Value(i).IntegerValue <> 1 Then
+    MsgBox "FAIL: sequential array read"
+    Return
+  End If
+Next
+
+text = """key"":1,"
+For i = 1 To 12
+  text = text + text
+Next
+members = JSON.Parse("{" + text + """end"":1}")
+If Not members.IsValid Or members.Count <> 4097 Then
+  MsgBox "FAIL: member traversal input"
+  Return
+End If
+For i = 0 To members.Count - 2
+  If members.KeyAt(i) <> "key" Or members.MemberAt(i).IntegerValue <> 1 Then
+    MsgBox "FAIL: sequential object read"
+    Return
+  End If
+Next
+If members.KeyAt(4096) <> "end" Or members.MemberAt(4096).IntegerValue <> 1 Then
+  MsgBox "FAIL: final object member"
+  Return
+End If
+
+doc = JSON.Parse("{""items"":[1,2,3],""members"":{""a"":1,""b"":2,""c"":3}}")
+items = doc.Value("items")
+itemAlias = doc.Value("items")
+members = doc.Value("members")
+memberAlias = doc.Value("members")
+If items.Value(1).IntegerValue <> 2 Or members.KeyAt(1) <> "b" Then
+  MsgBox "FAIL: initial cached read"
+  Return
+End If
+If Not itemAlias.Remove(0) Or Not memberAlias.Remove("a") Then
+  MsgBox "FAIL: alias removal"
+  Return
+End If
+If items.Value(1).IntegerValue <> 3 Or members.KeyAt(1) <> "c" Then
+  MsgBox "FAIL: cursor after alias edit"
+  Return
+End If
+For i = 1 To 7000
+  If Not doc.SetString("edit", "storage") Then
+    MsgBox "FAIL: edit churn during cursor test"
+    Return
+  End If
+Next
+If items.Value(1).IntegerValue <> 3 Or members.MemberAt(1).IntegerValue <> 3 Then
+  MsgBox "FAIL: cursor after compaction"
+  Return
+End If
+
+value = JSON.FromDouble(5.0)
+If Not value.TryInteger(integral) Or integral <> 5 Or value.NumberToken <> "5.0" Then
+  MsgBox "FAIL: exact integral Double"
+  Return
+End If
+value = JSON.FromNumber("120000e-3")
+If Not value.TryInteger(integral) Or integral <> 120 Then
+  MsgBox "FAIL: exact integral exponent"
+  Return
+End If
+value = JSON.FromNumber("120.0000000000000000001")
+If value.TryInteger(integral) Or integral <> 120 Then
+  MsgBox "FAIL: fractional Integer rounding"
+  Return
+End If
+
+text = "x"
+For i = 1 To 17
+  text = text + text
+Next
+doc = JSON.Parse("{""text"":""" + text + """,""number"":1000e-3}")
+held = doc.Value("text")
+If held Is Nil Or Not doc.Remove("text") Then
+  MsgBox "FAIL: large parsed string"
+  Return
+End If
+For i = 1 To 7000
+  If Not doc.SetString("edit", "storage") Then
+    MsgBox "FAIL: edit churn with retained text"
+    Return
+  End If
+Next
+If LenB(held.StringValue) <> 131072 Or doc.Value("number").IntegerValue <> 1 Then
+  MsgBox "FAIL: text or number after reclaiming input storage"
+  Return
+End If
+
+roman = DefineEncoding(ChrB(34) + ChrB(142) + ChrB(34), Encodings.MacRoman)
+value = JSON.Parse(ConvertEncoding(roman, Encodings.UTF8))
+If Not value.IsValid Or Len(value.StringValue) <> 1 Or LenB(value.StringValue) <> 2 Then
+  MsgBox "FAIL: MacRoman conversion to a UTF-8 JSON string"
+  Return
+End If
+MsgBox "PASS: indexed walks, alias edits, exact Integers, retained text and MacRoman input"
