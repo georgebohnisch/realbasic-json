@@ -236,6 +236,100 @@ static void check_storage_and_write_errors(void)
     free(text);
 }
 
+static void expect_string(rbjson_value *value, const char *expected, size_t expected_length)
+{
+    size_t length;
+    const char *text = rbjson_string_bytes(value, &length);
+    assert(text && length == expected_length && !memcmp(text, expected, length));
+}
+
+static void check_budget_replacements(void)
+{
+    const size_t chunk = RBJSON_MAX_EDIT_BYTES / 2;
+    char *original = (char *)malloc(chunk);
+    char *replacement = (char *)malloc(chunk);
+    rbjson_error error;
+    rbjson_view *object = owned_view(rbjson_new_object());
+    rbjson_view *items = owned_view(rbjson_new_array());
+    rbjson_view *original_item, *new_item, *held;
+    rbjson_value *visible;
+    assert(original && replacement);
+    memset(original, 'x', chunk);
+    memset(replacement, 'y', chunk);
+    assert(rbjson_set_string(object, "slot", 4, original, chunk) == RBJSON_OK);
+    visible = rbjson_get_key(rbjson_view_value(object), "slot", 4);
+    held = rbjson_child_view(object, visible);
+    assert(held);
+    assert(rbjson_set_string(object, "slot", 4, replacement, chunk) == RBJSON_STORAGE_LIMIT);
+    assert(rbjson_view_value(held) == rbjson_get_key(rbjson_view_value(object), "slot", 4));
+    expect_string(rbjson_view_value(held), original, chunk);
+    rbjson_release_view(held);
+    assert(rbjson_set_string(object, "slot", 4, replacement, chunk) == RBJSON_OK);
+    expect_string(rbjson_get_key(rbjson_view_value(object), "slot", 4), replacement, chunk);
+    rbjson_release_view(object);
+
+    original_item = owned_view(rbjson_new_string(original, chunk, &error));
+    new_item = owned_view(rbjson_new_string(replacement, chunk, &error));
+    assert(rbjson_insert(items, 0, rbjson_null_view()) == RBJSON_OK);
+    assert(rbjson_insert(items, 1, original_item) == RBJSON_OK);
+    assert(rbjson_insert(items, 2, rbjson_null_view()) == RBJSON_OK);
+    held = rbjson_child_view(items, rbjson_get_index(items, 1));
+    assert(held);
+    assert(rbjson_set_index_value(items, 1, new_item) == RBJSON_STORAGE_LIMIT);
+    assert(rbjson_view_value(held) == rbjson_get_index(items, 1));
+    expect_string(rbjson_view_value(held), original, chunk);
+    rbjson_release_view(held);
+    assert(rbjson_set_index_value(items, 1, new_item) == RBJSON_OK);
+    assert(rbjson_count(rbjson_view_value(items)) == 3);
+    expect_string(rbjson_get_index(items, 1), replacement, chunk);
+    assert(rbjson_is_null(rbjson_get_index(items, 0)) && rbjson_is_null(rbjson_get_index(items, 2)));
+    rbjson_release_view(items);
+    rbjson_release_view(new_item);
+    rbjson_release_view(original_item);
+    free(replacement);
+    free(original);
+}
+
+static void check_budget_replacement_with_duplicate_key(void)
+{
+    const char start[] = "{\"before\":1,\"b\\u0000\":{\"old\":\"";
+    const char end[] = "\",\"held\":\"kept\"},\"middle\":2,\"b\\u0000\":3,\"after\":4}";
+    const size_t original_length = 8192;
+    const size_t replacement_length = RBJSON_MAX_EDIT_BYTES + 1024;
+    char *bytes = (char *)malloc(replacement_length);
+    rbjson_error error;
+    rbjson_view *doc, *branch, *held, *duplicate;
+    const char *key;
+    size_t key_length;
+    assert(bytes);
+    memcpy(bytes, start, sizeof(start) - 1);
+    memset(bytes + sizeof(start) - 1, 'a', original_length);
+    memcpy(bytes + sizeof(start) - 1 + original_length, end, sizeof(end) - 1);
+    doc = owned_view(rbjson_parse(bytes, sizeof(start) + original_length + sizeof(end) - 2, &error));
+    branch = rbjson_child_view(doc, rbjson_member_at(doc, 1));
+    held = rbjson_child_view(branch, rbjson_get_key(rbjson_view_value(branch), "held", 4));
+    duplicate = rbjson_child_view(doc, rbjson_member_at(doc, 3));
+    assert(branch && held && duplicate);
+    memset(bytes, 'b', replacement_length);
+    key = rbjson_key_at(doc, 1, &key_length);
+    assert(key && key_length == 2 && !memcmp(key, "b\0", 2));
+    assert(rbjson_set_string(doc, key, key_length, bytes, replacement_length) == RBJSON_STORAGE_LIMIT);
+    assert(rbjson_count(rbjson_view_value(doc)) == 5 && rbjson_member_at(doc, 1) == rbjson_view_value(branch));
+    rbjson_release_view(branch);
+    assert(rbjson_set_string(doc, key, key_length, bytes, replacement_length) == RBJSON_OK);
+    assert(rbjson_count(rbjson_view_value(doc)) == 4);
+    expect_output(rbjson_member_at(doc, 0), "1");
+    expect_string(rbjson_member_at(doc, 1), bytes, replacement_length);
+    expect_output(rbjson_member_at(doc, 2), "2");
+    expect_output(rbjson_member_at(doc, 3), "4");
+    expect_output(rbjson_view_value(held), "\"kept\"");
+    expect_output(rbjson_view_value(duplicate), "3");
+    rbjson_release_view(duplicate);
+    rbjson_release_view(held);
+    rbjson_release_view(doc);
+    free(bytes);
+}
+
 static void check_indexed_views(void)
 {
     const char input[] = "{\"list\":[1,2,3,4],\"object\":{\"a\":1,\"b\":2,\"a\":3,\"c\":4}}";
@@ -396,6 +490,8 @@ int main(void)
     check_members_and_limits();
     check_compaction_with_views();
     check_storage_and_write_errors();
+    check_budget_replacements();
+    check_budget_replacement_with_duplicate_key();
     check_indexed_views();
     check_large_text_lifetime();
     puts("PASS: JSON parsing, exact numbers, indexed traversal, live views and limits");

@@ -75,9 +75,10 @@ Generate the expanded smoke project by adding
 generator command. In REALbasic's Build Settings select Mac OS 8–9
 (Classic), then choose File > Build Application.
 
-For `JSONTraversal.rb.txt`, give the saved app 8192 K of preferred memory
-in Finder's Get Info window under Memory. The stress test includes a
-128 KiB string and retains a view of it across edits and compaction.
+For `JSONTraversal.rb.txt` and `JSONReliability.rb.txt`, give the saved apps
+8192 K of preferred memory in Finder's Get Info window under Memory. The
+traversal test retains a 128 KiB string across compaction. The reliability
+test replaces 64 KiB strings at the edit limit and checks retained views.
 
 For the versioned download, use [Classic packaging](DOWNLOAD-PACKAGING.md).
 See the [release record](RELEASES.md) for the MacBinary ZIP and the

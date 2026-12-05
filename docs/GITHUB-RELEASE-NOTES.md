@@ -12,6 +12,8 @@ Mac OS. One PowerPC plug-in provides the `JSON` class for roots and nested value
   values and `IsNull` for explicit JSON null.
 - Reclaim unused edit storage while preserving existing nested views.
   Read failures through `LastErrorMessage` and receive UTF-8-tagged strings.
+- Reuse space from replaced object members and array elements at the edit
+  limit. Retained views continue to own their original values.
 - Preserve exact number tokens through parsing, editing, and serialization.
   Write compact JSON or use `ToString(True)` for indented output.
 - Traverse arrays and object members in order with linear work. Convert exact

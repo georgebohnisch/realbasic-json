@@ -110,9 +110,9 @@ control. Returned strings carry the UTF-8 encoding in REALbasic.
 Parse input is limited to 1 MiB and 64 container levels. On Classic Mac OS,
 the application's memory partition must also fit the parsed document and
 temporary allocations. The document allows 128 KiB of storage growth above
-its initial tree. Edits reclaim
-unused storage automatically when needed. Live values, including removed
-subtrees held by a view, count toward the limit. Release unused views or
-remove values to recover space. `Clone` starts with its own storage budget.
+its initial tree. Edits reclaim unused storage automatically. When a
+replacement needs more space, the limit applies to the resulting document
+and any detached values still held by views. Release unused views or remove
+values to recover space. `Clone` starts with its own storage budget.
 Rejected edits preserve document contents. `ToString` returns an empty
 string if writing fails or exceeds 2 MiB, and sets `LastErrorMessage`.

@@ -6,10 +6,12 @@ Dim secondView As JSON
 Dim leaf As JSON
 Dim seedValue As JSON
 Dim payload As JSON
+Dim replacement As JSON
 Dim held As JSON
 Dim invalid As JSON
 Dim accent As String
 Dim text As String
+Dim replacementText As String
 Dim encoded As String
 Dim parseMessage As String
 Dim i As Integer
@@ -81,6 +83,46 @@ If InStr(items.LastErrorMessage, "index") = 0 Or items.Count <> 1 Then
   Return
 End If
 
+replacementText = "y"
+For i = 1 To 16
+  replacementText = replacementText + replacementText
+Next
+doc = JSON.NewObject
+If Not doc.SetString("slot", text) Then
+  MsgBox "FAIL: initial large object value"
+  Return
+End If
+held = doc.Value("slot")
+If doc.SetString("slot", replacementText) Or InStr(doc.LastErrorMessage, "storage limit") = 0 Then
+  MsgBox "FAIL: replaced a retained object value over the limit"
+  Return
+End If
+If held.StringValue <> text Or doc.Value("slot").StringValue <> text Then
+  MsgBox "FAIL: rejected replacement changed object contents"
+  Return
+End If
+held = Nil
+If Not doc.SetString("slot", replacementText) Or doc.Value("slot").StringValue <> replacementText Then
+  MsgBox "FAIL: replace object value at the storage limit " + doc.LastErrorMessage
+  Return
+End If
+replacement = JSON.FromString(replacementText)
+held = items.Value(0)
+If items.SetValue(0, replacement) Or InStr(items.LastErrorMessage, "storage limit") = 0 Then
+  MsgBox "FAIL: replaced a retained array value over the limit"
+  Return
+End If
+If held.StringValue <> text Or items.Value(0).StringValue <> text Or items.Count <> 1 Then
+  MsgBox "FAIL: rejected replacement changed array contents"
+  Return
+End If
+held = Nil
+items.Value(0) = replacement
+If Len(items.LastErrorMessage) <> 0 Or items.Value(0).StringValue <> replacementText Or items.Count <> 1 Then
+  MsgBox "FAIL: replace array value at the storage limit " + items.LastErrorMessage
+  Return
+End If
+
 accent = DefineEncoding(ChrB(195) + ChrB(169), Encodings.UTF8)
 doc = JSON.NewObject
 If Not doc.SetString(accent, accent) Then
@@ -125,4 +167,4 @@ If Len(parseMessage) = 0 Or invalid.ErrorMessage <> parseMessage Then
   MsgBox "FAIL: serialization changed parse error"
   Return
 End If
-MsgBox "PASS: repeated edits, retained views, cleared budget, diagnostics and UTF-8"
+MsgBox "PASS: repeat edits, budget-edge replacements, retained views, diagnostics and UTF-8"

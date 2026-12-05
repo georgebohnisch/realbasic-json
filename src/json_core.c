@@ -305,9 +305,11 @@ static rbjson_doc *new_native_number(yyjson_val *number, rbjson_error *error)
     return doc;
 }
 
+/* The yyjson setters inspect the existing tag before writing a number. */
 rbjson_doc *rbjson_new_integer(long value, rbjson_error *error)
 {
     yyjson_val number;
+    memset(&number, 0, sizeof(number));
     yyjson_set_sint(&number, (int64_t)value);
     return new_native_number(&number, error);
 }
@@ -319,6 +321,7 @@ rbjson_doc *rbjson_new_double(double value, rbjson_error *error)
         error_set(error, 0, "JSON numbers must be finite");
         return NULL;
     }
+    memset(&number, 0, sizeof(number));
     yyjson_set_real(&number, value);
     return new_native_number(&number, error);
 }
@@ -682,6 +685,25 @@ struct view_map {
     size_t mask;
 };
 
+struct replacement {
+    rbjson_value *container;
+    const char *key;
+    size_t key_length;
+    size_t index;
+    const char *text;
+    size_t text_length;
+    rbjson_value *value;
+    size_t cost;
+};
+
+struct arena_copy {
+    yyjson_mut_doc *tree;
+    struct view_map views;
+    const struct replacement *edit;
+    size_t remaining;
+    rbjson_result error;
+};
+
 static struct relocation *view_entry(struct view_map *map, rbjson_value *value)
 {
     size_t address = (size_t)value >> 2;
@@ -710,90 +732,149 @@ static int make_view_map(rbjson_doc *doc, struct view_map *map)
     return 1;
 }
 
-static void relocate_views(struct view_map *map, rbjson_value *before, rbjson_value *after)
+static rbjson_value *copy_with_views(struct arena_copy *arena, rbjson_value *value);
+
+static rbjson_value *copy_replacement(struct arena_copy *arena,
+                                     const struct replacement *edit)
 {
-    struct relocation *entry = view_entry(map, before);
-    rbjson_value *child;
-    if (entry->original) entry->replacement = after;
-    if (yyjson_mut_is_arr(before)) {
-        yyjson_mut_arr_iter old_array = yyjson_mut_arr_iter_with(before);
-        yyjson_mut_arr_iter new_array = yyjson_mut_arr_iter_with(after);
-        while ((child = yyjson_mut_arr_iter_next(&old_array)) != NULL)
-            relocate_views(map, child, yyjson_mut_arr_iter_next(&new_array));
-    } else if (yyjson_mut_is_obj(before)) {
-        yyjson_mut_obj_iter old_object = yyjson_mut_obj_iter_with(before);
-        yyjson_mut_obj_iter new_object = yyjson_mut_obj_iter_with(after);
-        while ((child = yyjson_mut_obj_iter_next(&old_object)) != NULL) {
-            rbjson_value *key = yyjson_mut_obj_iter_next(&new_object);
-            relocate_views(map, yyjson_mut_obj_iter_get_val(child),
-                           yyjson_mut_obj_iter_get_val(key));
-        }
+    if (!charge(&arena->remaining, edit->cost)) {
+        arena->error = RBJSON_STORAGE_LIMIT;
+        return NULL;
     }
+    return edit->text ? yyjson_mut_strncpy(arena->tree, edit->text, edit->text_length)
+                      : yyjson_mut_val_mut_copy(arena->tree, edit->value);
 }
 
-static rbjson_value *copy_with_views(yyjson_mut_doc *tree, rbjson_value *value,
-                                    struct view_map *map, size_t *remaining)
+static rbjson_value *copy_array(struct arena_copy *arena, rbjson_value *value,
+                                const struct replacement *edit)
 {
-    rbjson_value *copy;
-    if (!measure_copy(value, RBJSON_MAX_DEPTH, remaining)) return NULL;
-    copy = yyjson_mut_val_mut_copy(tree, value);
-    if (copy) relocate_views(map, value, copy);
+    rbjson_value *copy = yyjson_mut_arr(arena->tree);
+    yyjson_mut_arr_iter iter = yyjson_mut_arr_iter_with(value);
+    rbjson_value *child;
+    size_t index = 0;
+    if (!copy) return NULL;
+    while ((child = yyjson_mut_arr_iter_next(&iter)) != NULL) {
+        rbjson_value *item = edit && index == edit->index
+            ? copy_replacement(arena, edit) : copy_with_views(arena, child);
+        if (!item || !yyjson_mut_arr_append(copy, item)) return NULL;
+        ++index;
+    }
     return copy;
 }
 
-/* Build the replacement arena before changing any live view. A view into a
-   removed subtree continues to own it. Visit those views in depth order so
-   a held ancestor and its held descendants share a single copy. */
-static int compact(rbjson_doc *doc)
+static rbjson_value *copy_object(struct arena_copy *arena, rbjson_value *value,
+                                 const struct replacement *edit)
 {
-    struct view_map map;
-    yyjson_mut_doc *tree;
+    rbjson_value *copy = yyjson_mut_obj(arena->tree);
+    yyjson_mut_obj_iter iter = yyjson_mut_obj_iter_with(value);
+    rbjson_value *key;
+    int replaced = 0;
+    if (!copy) return NULL;
+    while ((key = yyjson_mut_obj_iter_next(&iter)) != NULL) {
+        size_t length = yyjson_mut_get_len(key);
+        const char *bytes = yyjson_mut_get_str(key);
+        rbjson_value *entry, *key_copy;
+        if (edit && length == edit->key_length && !memcmp(bytes, edit->key, length)) {
+            /* Match obj_put: replace the first member and remove later matches. */
+            if (replaced) continue;
+            replaced = 1;
+            entry = copy_replacement(arena, edit);
+        } else {
+            if (!charge_string(&arena->remaining, length)) {
+                arena->error = RBJSON_STORAGE_LIMIT;
+                return NULL;
+            }
+            entry = copy_with_views(arena, yyjson_mut_obj_iter_get_val(key));
+        }
+        if (!entry) return NULL;
+        key_copy = yyjson_mut_strncpy(arena->tree, bytes, length);
+        if (!key_copy || !yyjson_mut_obj_add(copy, key_copy, entry)) return NULL;
+    }
+    return copy;
+}
+
+static rbjson_value *copy_with_views(struct arena_copy *arena, rbjson_value *value)
+{
+    rbjson_value *copy;
+    if (yyjson_mut_is_ctn(value)) {
+        const struct replacement *edit = arena->edit;
+        if (edit && edit->container != value) edit = NULL;
+        if (!charge(&arena->remaining, sizeof(yyjson_mut_val))) goto over_limit;
+        copy = yyjson_mut_is_arr(value) ? copy_array(arena, value, edit)
+                                       : copy_object(arena, value, edit);
+    } else {
+        if (!measure_copy(value, RBJSON_MAX_DEPTH, &arena->remaining)) goto over_limit;
+        copy = yyjson_mut_val_mut_copy(arena->tree, value);
+    }
+    if (copy) {
+        struct relocation *entry = view_entry(&arena->views, value);
+        if (entry->original) entry->replacement = copy;
+    }
+    return copy;
+
+over_limit:
+    arena->error = RBJSON_STORAGE_LIMIT;
+    return NULL;
+}
+
+/* Apply a pending replacement only in the new arena. Copy held subtrees in
+   depth order so held ancestors and descendants share a copy, even after an
+   edit removes them from the root. Update the live views only on success. */
+static rbjson_result compact(rbjson_doc *doc, const struct replacement *edit)
+{
+    struct arena_copy arena;
     yyjson_mut_doc *old_tree;
     rbjson_view *view;
     rbjson_value *root;
     unsigned depth;
-    size_t remaining = doc->storage_limit;
     int detached = 0;
-    if (!make_view_map(doc, &map)) return 0;
-    tree = yyjson_mut_doc_new(NULL);
-    if (!tree) goto failure;
-    root = copy_with_views(tree, rbjson_root(doc), &map, &remaining);
+    if (edit && edit->cost > doc->storage_limit) return RBJSON_STORAGE_LIMIT;
+    arena.edit = edit;
+    arena.remaining = doc->storage_limit;
+    arena.error = RBJSON_COMPACT_FAILED;
+    if (!make_view_map(doc, &arena.views)) return RBJSON_COMPACT_FAILED;
+    arena.tree = yyjson_mut_doc_new(NULL);
+    if (!arena.tree) goto failure;
+    root = copy_with_views(&arena, rbjson_root(doc));
     if (!root) goto failure;
-    yyjson_mut_doc_set_root(tree, root);
+    yyjson_mut_doc_set_root(arena.tree, root);
     for (depth = 0; depth <= RBJSON_MAX_DEPTH; ++depth) {
         for (view = doc->views; view; view = view->next) {
-            if (view->enclosing_depth != depth || view_entry(&map, view->value)->replacement)
+            if (view->enclosing_depth != depth ||
+                view_entry(&arena.views, view->value)->replacement)
                 continue;
-            if (!copy_with_views(tree, view->value, &map, &remaining)) goto failure;
+            if (!copy_with_views(&arena, view->value)) goto failure;
             detached = 1;
         }
     }
 
     for (view = doc->views; view; view = view->next)
-        view->value = view_entry(&map, view->value)->replacement;
+        view->value = view_entry(&arena.views, view->value)->replacement;
     old_tree = doc->tree;
-    doc->tree = tree;
-    doc->storage_used = doc->storage_limit - remaining;
+    doc->tree = arena.tree;
+    doc->storage_used = doc->storage_limit - arena.remaining;
     doc->can_reclaim = 0;
     doc->has_detached_views = detached;
     advance_revision(doc);
-    free(map.entries);
+    free(arena.views.entries);
     yyjson_mut_doc_free(old_tree);
     free(doc->borrowed_input);
     doc->borrowed_input = NULL;
-    return 1;
+    return RBJSON_OK;
 
 failure:
-    yyjson_mut_doc_free(tree);
-    free(map.entries);
-    return 0;
+    yyjson_mut_doc_free(arena.tree);
+    free(arena.views.entries);
+    return arena.error;
 }
 
 static rbjson_result reserve_edit(rbjson_doc *doc, size_t cost)
 {
     if (cost > doc->storage_limit - doc->storage_used) {
+        rbjson_result result;
         if (cost > doc->storage_limit || !doc->can_reclaim) return RBJSON_STORAGE_LIMIT;
-        if (!compact(doc)) return RBJSON_COMPACT_FAILED;
+        result = compact(doc, NULL);
+        if (result != RBJSON_OK) return result;
         if (cost > doc->storage_limit - doc->storage_used) return RBJSON_STORAGE_LIMIT;
     }
     doc->storage_used += cost;
@@ -815,7 +896,7 @@ static rbjson_result set_member(rbjson_view *object, const char *key, size_t key
     rbjson_doc *doc;
     rbjson_value *key_value, *copy;
     size_t remaining = (size_t)-1;
-    size_t count;
+    size_t cost, count;
     rbjson_result result;
     if (!yyjson_mut_is_obj(rbjson_view_value(object))) return RBJSON_EXPECT_OBJECT;
     if (!key || !rbjson_is_valid_utf8(key, key_length) ||
@@ -828,7 +909,20 @@ static rbjson_result set_member(rbjson_view *object, const char *key, size_t key
         if (result != RBJSON_OK) return result;
     }
     doc = object->doc;
-    result = reserve_edit(doc, (size_t)-1 - remaining);
+    cost = (size_t)-1 - remaining;
+    if (cost > doc->storage_limit - doc->storage_used &&
+        yyjson_mut_obj_getn(object->value, key, key_length)) {
+        struct replacement edit = {0};
+        edit.container = object->value;
+        edit.key = key;
+        edit.key_length = key_length;
+        edit.text = text;
+        edit.text_length = text_length;
+        edit.value = rbjson_view_value(item);
+        edit.cost = cost;
+        return compact(doc, &edit);
+    }
+    result = reserve_edit(doc, cost);
     if (result != RBJSON_OK) return result;
 
     count = yyjson_mut_obj_size(object->value);
@@ -865,7 +959,7 @@ static rbjson_result set_element(rbjson_view *array, long index, rbjson_view *it
     rbjson_doc *doc;
     rbjson_value *copy;
     size_t remaining = (size_t)-1;
-    size_t count;
+    size_t cost, count;
     int updated;
     rbjson_result result;
     if (!yyjson_mut_is_arr(rbjson_view_value(array))) return RBJSON_EXPECT_ARRAY;
@@ -875,7 +969,16 @@ static rbjson_result set_element(rbjson_view *array, long index, rbjson_view *it
     result = measure_item(array, item, &remaining);
     if (result != RBJSON_OK) return result;
     doc = array->doc;
-    result = reserve_edit(doc, (size_t)-1 - remaining);
+    cost = (size_t)-1 - remaining;
+    if (replace && cost > doc->storage_limit - doc->storage_used) {
+        struct replacement edit = {0};
+        edit.container = array->value;
+        edit.index = (size_t)index;
+        edit.value = item->value;
+        edit.cost = cost;
+        return compact(doc, &edit);
+    }
+    result = reserve_edit(doc, cost);
     if (result != RBJSON_OK) return result;
     copy = yyjson_mut_val_mut_copy(doc->tree, item->value);
     updated = copy && (replace ? yyjson_mut_arr_replace(array->value, (size_t)index, copy) != NULL

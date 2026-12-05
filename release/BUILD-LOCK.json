@@ -27,7 +27,7 @@
     "Sources/ClassicCFM.c": "74cf8021f6ba77d1a9fec38f9e4a2e53d5955cd480d9c1ffd11721f76f648b59",
     "Sources/ClassicRuntime.c": "26e0554b6eac91605f44e6b891d0e784f98f77932806588382f57e018f0f19a4",
     "Sources/JSONPlugin.cpp": "f03fe20f127b1046d618b2e683f08282ffffecd1b831911d8181faeca2e085c8",
-    "Sources/json_core.c": "ba6d3fe66ccee4b8c637a485ba1ee94588d419f1863d5d0ddaf7fdd9d2d2f8b2",
+    "Sources/json_core.c": "569fc1262b54bfbedbc2efdb6ae049b730768f235b540fa3e4755973bb23b9dd",
     "Sources/yyjson.c": "20a4c5579ac663b66b7ab81174896aec42780bdb5cd76512d2cbc7e8551baa4e",
     "dependency-notices/yyjson-LICENSE": "45e384d3d52c73cba3a64d6e6c25d47cd738cd8a55c30629e3201046eda62947"
   },
