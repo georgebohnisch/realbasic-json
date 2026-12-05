@@ -46,6 +46,7 @@ null has `IsNull` true. Replace checks like `doc.Value("name") Is Nil` with
 ## Start here
 
 - [Install the plug-in and parse your first document](docs/GETTING-STARTED.md)
+- [Read optional fields with chained lookups](docs/GETTING-STARTED.md#read-optional-values)
 - [Try the interactive JSON validator on Mac OS 9](docs/GETTING-STARTED.md#validate-json)
 - [API reference and editing examples](docs/API.md)
 - [Release files and test results](docs/RELEASES.md)

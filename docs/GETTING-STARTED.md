@@ -32,9 +32,50 @@ End If
 Run the project and click the button. It displays **Ada**. To try editing
 and pretty output, use the [first document example](../examples/FirstDocument.rb.txt).
 
-For an optional field, `doc.Value("address").Value("city").IsMissing`
-is true when either key is absent. An explicit JSON null at the end of the
-chain has `IsNull` true.
+## Read optional values
+
+Paste this into a PushButton's **Action** event to read the `city` field
+through an array of addresses.
+
+```realbasic
+Dim doc As JSON
+Dim city As JSON
+Dim cityText As String
+Dim output As String
+Dim i As Integer
+
+doc = JSON.Parse("{""addresses"":[{""city"":""Cupertino""},{""city"":null},{}]}")
+If Not doc.IsValid Then
+  MsgBox doc.ErrorMessage + " at byte " + Str(doc.ErrorOffset)
+  Return
+End If
+
+For i = 0 To 3
+  city = doc.Value("addresses").Value(i).Value("city")
+  If city.IsMissing Then
+    cityText = "missing"
+  ElseIf city.IsNull Then
+    cityText = "null"
+  ElseIf city.IsString Then
+    cityText = city.StringValue
+  Else
+    cityText = "unexpected type"
+  End If
+  output = output + Str(i) + "  " + cityText + EndOfLine
+Next
+MsgBox output
+```
+
+| Index | Result | Reason |
+| --- | --- | --- |
+| `0` | `Cupertino` | The city is a JSON string. |
+| `1` | `null` | The final field contains explicit JSON null. |
+| `2` | `missing` | The address exists and has no `city` key. |
+| `3` | `missing` | There is no address at that index. |
+
+Further lookups on a missing value or on a scalar such as `null` return
+missing. To tell whether an intermediate value is null, check its `IsNull`
+before continuing the chain.
 
 ## Validate JSON
 

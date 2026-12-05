@@ -46,6 +46,9 @@ Explicit JSON null has `IsNull` and `IsValid` true. `HasKey` is true for a
 present object member whose value is null. Use `IsMissing` in place of a
 `Nil` check on a lookup result.
 
+See [the chained lookup example](GETTING-STARTED.md#read-optional-values)
+for handling a value, explicit null, a missing key, and a missing index.
+
 `TryInteger` accepts exact whole numbers in the signed 32-bit range,
 including decimal and exponent spellings such as `5.0` and `1000e-3`.
 It preserves the original `NumberToken` and rejects fractional values.
