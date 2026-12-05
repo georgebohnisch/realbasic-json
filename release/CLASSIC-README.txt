@@ -15,6 +15,9 @@ Classic PowerPC plug-in for REALbasic 5.5.5
 The MacBinary file carries the resource fork required by Classic Mac OS.
 SHA256SUMS.txt identifies the contents of this download.
 
+Use IsMissing to check for a missing key or index in a chained lookup.
+Use IsNull to check for an explicit JSON null value.
+
 See the project README and API guide for UTF-8 handling, limits, and examples.
 LICENSE.txt covers the original project code. See Third-Party Notices.txt
 for the parser and build components.

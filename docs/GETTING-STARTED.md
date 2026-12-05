@@ -32,6 +32,10 @@ End If
 Run the project and click the button. It displays **Ada**. To try editing
 and pretty output, use the [first document example](../examples/FirstDocument.rb.txt).
 
+For an optional field, `doc.Value("address").Value("city").IsMissing`
+is true when either key is absent. An explicit JSON null at the end of the
+chain has `IsNull` true.
+
 ## Validate JSON
 
 Open [JSON Validator.xml](../examples/JSONValidator.xml) in REALbasic 5.5.5

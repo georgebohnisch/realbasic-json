@@ -69,7 +69,7 @@ If value.TryDouble(fractional) Or fractional <> 1.25 Then
   Return
 End If
 value = JSON.FromNumber("01")
-If value.IsValid Or Len(value.ErrorMessage) = 0 Then
+If value.IsValid Or value.IsMissing Or value.Kind <> "invalid" Or Len(value.ErrorMessage) = 0 Then
   MsgBox "FAIL: malformed number accepted"
   Return
 End If
@@ -89,7 +89,7 @@ If Not value.TryDouble(roundTrip) Or roundTrip <> fractional Then
   Return
 End If
 value = JSON.Parse("[1,]")
-If value.IsValid Or Len(value.ErrorMessage) = 0 Or value.ErrorOffset < 2 Then
+If value.IsValid Or value.IsMissing Or value.Kind <> "invalid" Or Len(value.ErrorMessage) = 0 Or value.ErrorOffset < 2 Then
   MsgBox "FAIL: trailing comma validation"
   Return
 End If
@@ -124,8 +124,52 @@ If Not doc.Remove("items") Or doc.HasKey("items") Or doc.Remove("items") Then
   Return
 End If
 value = doc.Value("missing")
-If value <> Nil Then
-  MsgBox "FAIL: missing lookup"
+If value Is Nil Then
+  MsgBox "FAIL: missing lookup returned Nil"
+  Return
+End If
+If Not value.IsMissing Or value.IsValid Or value.IsNull Or value.Kind <> "missing" Or doc.HasKey("missing") Then
+  MsgBox "FAIL: missing lookup classification"
+  Return
+End If
+If Not doc.Value("missing").Value("deeper").Value(0).IsMissing Or doc.Value("missing").Value("deeper").StringValue <> "" Then
+  MsgBox "FAIL: chained read through a missing key"
+  Return
+End If
+If Not saved.Value("items").Value(17).Value("deeper").IsMissing Or Not doc.MemberAt(doc.Count).Value("deeper").IsMissing Then
+  MsgBox "FAIL: chained read through a missing index"
+  Return
+End If
+If value.ToString <> "" Or Len(value.LastErrorMessage) = 0 Then
+  MsgBox "FAIL: serialized a missing value"
+  Return
+End If
+If doc.SetValue("missing", value) Or doc.HasKey("missing") Or Len(doc.LastErrorMessage) = 0 Then
+  MsgBox "FAIL: assigned a missing value"
+  Return
+End If
+If items.Append(value) Or items.Count <> 1 Or Len(items.LastErrorMessage) = 0 Then
+  MsgBox "FAIL: appended a missing value"
+  Return
+End If
+view = value.Clone
+If Not view.IsMissing Then
+  MsgBox "FAIL: cloned missing value"
+  Return
+End If
+view.Value("deeper") = JSON.NewNull
+If Len(view.LastErrorMessage) = 0 Or Not view.Value("deeper").IsMissing Then
+  MsgBox "FAIL: assignment to a missing container"
+  Return
+End If
+saved = JSON.Parse("{""optional"":{""empty"":null}}")
+view = saved.Value("optional").Value("empty")
+If view.IsMissing Or Not view.IsValid Or Not view.IsNull Or view.Kind <> "null" Or view.ToString <> "null" Or Not saved.Value("optional").HasKey("empty") Then
+  MsgBox "FAIL: explicit JSON null"
+  Return
+End If
+If Not saved.Value("optional").Value("empty").Value("deeper").IsMissing Then
+  MsgBox "FAIL: lookup beneath explicit JSON null"
   Return
 End If
 encoded = doc.ToString
@@ -148,4 +192,4 @@ If Not value.IsValid Or value.Count <> 513 Or value.ToString <> text Then
   MsgBox "FAIL: array allocation growth"
   Return
 End If
-MsgBox "PASS: JSON validation, numbers, creation, editing, cloning and output"
+MsgBox "PASS: safe JSON chains, missing vs null, validation, editing and output"

@@ -7,9 +7,9 @@
 | Source snapshot | `realbasic-json-v0.1.0-source.zip`, built from the [source inventory](../release/SOURCE-ALLOWLIST.txt) |
 | Build inputs | [Classic build lock](../release/BUILD-LOCK.json), 21 staged inputs and 10 ordered link entries |
 | PowerPC loader imports | `InterfaceLib` only. The link map resolves the C and compiler runtime routines to project sources. |
-| Classic resource fork | 131,790 bytes, SHA-256 `967f656ba5564028ade78376417d45578ac1e8772cdef32cb177475095253f9a` |
-| Inner `REALBasic-JSON.bin` | 131,968 bytes, SHA-256 `7d7d4bc1df5647fe2ef3b30db6c60128ff86d945486b84eb1c45f4387f328c28` |
-| Outer `REALBasic-JSON-v0.1.0.zip` | 136,395 bytes, SHA-256 `f29a99cf8b591ce1193587e8d54e2ad4ddb4eba528a35567eeec3b2105728c59` |
+| Classic resource fork | 132,158 bytes, SHA-256 `37cae1c595f67a15a18ae2d1109bd0b8fe516f01faaba9295253232d0f14b121` |
+| Inner `REALBasic-JSON.bin` | 132,352 bytes, SHA-256 `64c46d2b6f986f46892bc275f105f2ccc4288662e744334d5062e3c6389d2f40` |
+| Outer `REALBasic-JSON-v0.1.0.zip` | 136,904 bytes, SHA-256 `55356ace992d4de98c00baec14afe604770bb819297beefe72f5daa0a58d1e55` |
 
 The installed file from StuffIt Expander 6.0 preserved the original forks
 and `RBPl/RBv2` metadata. The exact MacBinary passed

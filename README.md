@@ -18,6 +18,7 @@ array, and writes indented JSON.*
 | --- | --- |
 | `JSON.Parse(text)`, `IsValid`, `ErrorOffset` | Parse and validate a JSON document or scalar and find a syntax error. |
 | `Value(key)`, `Value(index)`, `Count` | Read nested objects and arrays or enumerate their members. |
+| `IsMissing`, `IsNull` | Distinguish absent values from explicit JSON null in a chained lookup. |
 | `JSON.NewObject`, `JSON.NewArray`, scalar factories | Build a document from REALbasic values. |
 | `SetValue`, `Append`, `Insert`, `Remove` | Update members and array elements. |
 | `ToString`, `ToString(True)` | Write compact or indented JSON. |
@@ -25,8 +26,10 @@ array, and writes indented JSON.*
 ## JSON compatibility
 
 Objects, arrays, strings, numbers, Booleans, and null can all appear at any
-level. Array indexes start at zero. Use `IsNull` for a JSON null and `Nil` to
-check for a missing key or index.
+level. Array indexes start at zero. A missing key or index returns a `JSON`
+value with `IsMissing` true, so further `Value` calls are safe. Explicit JSON
+null has `IsNull` true. Replace checks like `doc.Value("name") Is Nil` with
+`doc.Value("name").IsMissing`.
 
 - **Text.** Parse input, keys, and strings use UTF-8 bytes. Embedded NUL
   characters are preserved in values and keys. Returned strings carry the

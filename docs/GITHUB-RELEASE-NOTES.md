@@ -8,6 +8,8 @@ Mac OS. One PowerPC plug-in provides the `JSON` class for roots and nested value
   `ErrorOffset`. The validator example shows both outcomes on Mac OS 9.
 - Create and inspect every JSON value type. Walk objects and arrays and
   add, replace, insert, or remove entries.
+- Chain lookups through missing keys and indexes. Use `IsMissing` for absent
+  values and `IsNull` for explicit JSON null.
 - Reclaim unused edit storage while preserving existing nested views.
   Read failures through `LastErrorMessage` and receive UTF-8-tagged strings.
 - Preserve exact number tokens through parsing, editing, and serialization.

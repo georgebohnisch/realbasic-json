@@ -9,6 +9,7 @@ struct State {
     long errorOffset;
     char errorMessage[160];
     rbjson_result lastResult;
+    Boolean missing;
 };
 
 extern REALclassDefinition jsonClass;
@@ -55,6 +56,7 @@ static void initialize(REALobject self)
     s->errorOffset = 0;
     s->errorMessage[0] = 0;
     s->lastResult = RBJSON_OK;
+    s->missing = 0;
 }
 
 static void destroy(REALobject self, void *)
@@ -65,11 +67,11 @@ static void destroy(REALobject self, void *)
     s->view = NULL;
 }
 
-static REALobject wrap(rbjson_view *view, const rbjson_error *error)
+static REALobject wrap(rbjson_view *view, const rbjson_error *error, Boolean missing = 0)
 {
     REALobject object;
     State *s;
-    if (!view && !error) return NULL;
+    if (!view && !error && !missing) return NULL;
     object = REALnewInstance("JSON");
     s = state(object);
     if (!s) {
@@ -81,6 +83,7 @@ static REALobject wrap(rbjson_view *view, const rbjson_error *error)
     s->view = view;
     s->errorOffset = error ? (long)error->offset : 0;
     s->lastResult = RBJSON_OK;
+    s->missing = missing;
     if (error) {
         const char *message = (view || error->message[0])
             ? error->message : rbjson_result_message(RBJSON_OUT_OF_MEMORY);
@@ -164,25 +167,29 @@ static REALobject fromDouble(REALobject, double value)
     return takeDocument(doc, &error);
 }
 
+static REALobject wrapLookup(rbjson_view *parent, rbjson_value *value)
+{
+    if (!value) return wrap(NULL, NULL, 1);
+    return wrap(rbjson_child_view(parent, value), NULL);
+}
+
 static REALobject valueKey(REALobject self, REALstring key)
 {
     rbjson_view *parent = viewOf(self);
     rbjson_value *value = rbjson_get_key(rbjson_view_value(parent), bytes(key), size(key));
-    return wrap(rbjson_child_view(parent, value), NULL);
+    return wrapLookup(parent, value);
 }
 
 static REALobject valueIndex(REALobject self, long index)
 {
     rbjson_view *parent = viewOf(self);
-    rbjson_value *value = rbjson_get_index(parent, index);
-    return wrap(rbjson_child_view(parent, value), NULL);
+    return wrapLookup(parent, rbjson_get_index(parent, index));
 }
 
 static REALobject memberAt(REALobject self, long index)
 {
     rbjson_view *parent = viewOf(self);
-    rbjson_value *value = rbjson_member_at(parent, index);
-    return wrap(rbjson_child_view(parent, value), NULL);
+    return wrapLookup(parent, rbjson_member_at(parent, index));
 }
 
 static REALstring keyAt(REALobject self, long index)
@@ -263,7 +270,15 @@ static Boolean clear(REALobject self)
 
 static REALobject clone(REALobject self)
 {
-    return takeDocument(rbjson_clone(valueOf(self)), NULL);
+    State *s = state(self);
+    if (s && s->missing) return wrap(NULL, NULL, 1);
+    return takeDocument(rbjson_clone(rbjson_view_value(s ? s->view : NULL)), NULL);
+}
+
+static Boolean isMissing(REALobject self, long)
+{
+    State *s = state(self);
+    return s && s->missing;
 }
 
 static Boolean isNull(REALobject self, long)
@@ -346,7 +361,9 @@ static double doubleValue(REALobject self, long)
 
 static REALstring kind(REALobject self, long)
 {
-    const char *name = rbjson_kind(valueOf(self));
+    State *s = state(self);
+    const char *name = s && (s->view || s->missing)
+        ? rbjson_kind(rbjson_view_value(s->view)) : "invalid";
     return resultString(name, strlen(name));
 }
 
@@ -395,6 +412,7 @@ static REALstring writePretty(REALobject self, Boolean pretty)
 
 static REALproperty properties[] = {
     JSON_PROPERTY("IsValid", "Boolean", isValid),
+    JSON_PROPERTY("IsMissing", "Boolean", isMissing),
     JSON_PROPERTY("Kind", "String", kind),
     JSON_PROPERTY("IsNull", "Boolean", isNull),
     JSON_PROPERTY("IsObject", "Boolean", isObject),

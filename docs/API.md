@@ -19,25 +19,32 @@ the other factories can be called with `JSON.` directly in REALbasic 5.5.5.
 | `JSON.FromNumber(Token As String) As JSON` | One exact JSON number token without surrounding whitespace. |
 
 A parse or scalar conversion error yields a `JSON` value with `IsValid`
-false. Read `ErrorMessage` and `ErrorOffset`. The offset is a zero-based byte
-position for parse errors. A missing lookup returns `Nil`. Explicit JSON
-null returns a valid `JSON` value with `IsNull` true. Check an optional
-lookup for `Nil` before reading its children.
+false and `Kind` equal to `invalid`. Read `ErrorMessage` and `ErrorOffset`.
+The offset is a zero-based byte position for parse errors.
 
 ## Inspect and read
 
 | Member | Meaning |
 | --- | --- |
-| `IsValid`, `IsNull`, `IsObject`, `IsArray`, `IsString`, `IsNumber`, `IsBoolean` | Check the value type or validity. |
-| `Kind As String` | `object`, `array`, `string`, `number`, `true`, `false`, `null`, or `missing`. |
+| `IsValid`, `IsMissing`, `IsNull`, `IsObject`, `IsArray`, `IsString`, `IsNumber`, `IsBoolean` | Check the value type or validity. |
+| `Kind As String` | `object`, `array`, `string`, `number`, `true`, `false`, `null`, `missing`, or `invalid`. |
 | `Value(Key As String) As JSON`, `HasKey(Key As String) As Boolean` | Read or test an object member. |
 | `Value(Index As Integer) As JSON` | Read an array element at a zero-based index. |
-| `Count As Integer` | Number of members or elements. Scalars return zero. |
+| `Count As Integer` | Number of members or elements. Scalars and missing values return zero. |
 | `KeyAt(Index As Integer) As String`, `MemberAt(Index As Integer) As JSON` | Enumerate object members in stored order. |
 | `StringValue As String`, `BooleanValue As Boolean` | Read a string or Boolean. Other types yield an empty string or false. |
 | `NumberToken As String` | Read the exact original spelling of a number. |
 | `IntegerValue As Integer`, `DoubleValue As Double` | Read a number as a native value. Failed conversions yield zero. |
 | `TryInteger(ByRef Result As Integer) As Boolean`, `TryDouble(ByRef Result As Double) As Boolean` | Convert with a success check. The result variable changes on success. |
+
+`Value(key)`, `Value(index)`, and `MemberAt(index)` return a `JSON` with
+`IsMissing` true if there is no matching value. This includes out-of-range
+indexes and lookups on scalars. Further lookups on a missing value return
+missing. `IsValid` is false for missing values.
+
+Explicit JSON null has `IsNull` and `IsValid` true. `HasKey` is true for a
+present object member whose value is null. Use `IsMissing` in place of a
+`Nil` check on a lookup result.
 
 `TryInteger` accepts exact whole numbers in the signed 32-bit range,
 including decimal and exponent spellings such as `5.0` and `1000e-3`.
@@ -64,11 +71,15 @@ Sequential indexed reads on the same view advance through the container.
 | `ToString() As String`, `ToString(Pretty As Boolean) As String` | Write compact UTF-8 JSON or indent with LF line endings. |
 | `LastErrorMessage As String` | Read the latest edit or serialization error on this instance. A successful operation clears it. |
 
-Lookups return live views. Editing a returned container updates the original
-document. Assignment and insertion copy the supplied value. Setting a key
-replaces matching members with one member, and removing a key removes every match.
+Lookups of present values return live views. Editing a returned container
+updates the original document. Assignment and insertion copy the supplied
+value. Setting a key replaces matching members with one member, and removing
+a key removes every match.
 If you remove a value while holding a view into it, that view and any held
 views into its children stay usable together.
+
+`Clone` preserves a missing result. Assigning, inserting, or serializing a
+missing value fails and reports through `LastErrorMessage`.
 
 Read `LastErrorMessage` immediately after a rejected edit or failed
 `ToString` call. In particular, indexed assignment reports through this
