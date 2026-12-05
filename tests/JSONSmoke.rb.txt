@@ -1,0 +1,49 @@
+' Paste into a PushButton Action in a fresh REALbasic 5.5.5 project.
+Dim doc As JSON
+Dim child As JSON
+Dim fresh As New JSON
+Dim legacy As JSON
+legacy = JSONParse("123")
+If legacy Is Nil Then
+  MsgBox "FAIL: JSONParse returned Nil"
+  Return
+End If
+If legacy.NumberToken <> "123" Or Not fresh.IsNull Then
+  MsgBox "FAIL: JSONParse or New JSON"
+  Return
+End If
+doc = JSON.Parse("{""name"":""Ada"",""items"":[{""n"":9007199254740993}],""nil"":null}")
+If doc Is Nil Then
+  MsgBox "FAIL: Parse returned Nil"
+  Return
+End If
+If Not doc.IsValid Then
+  MsgBox "FAIL: " + doc.ErrorMessage + " at " + Str(doc.ErrorOffset)
+  Return
+End If
+If Not doc.HasKey("nil") Or Not doc.Value("nil").IsNull Then
+  MsgBox "FAIL: null lookup"
+  Return
+End If
+child = doc.Value("items").Value(0)
+If child Is Nil Or child.Value("n").NumberToken <> "9007199254740993" Then
+  MsgBox "FAIL: zero-based chain or exact number"
+  Return
+End If
+If Not doc.SetString("name", "Grace") Then
+  MsgBox "FAIL: SetString"
+  Return
+End If
+If doc.Value("name").StringValue <> "Grace" Then
+  MsgBox "FAIL: edited string"
+  Return
+End If
+If InStr(doc.ToString, """name"":""Grace""") = 0 Then
+  MsgBox "FAIL: compact serializer"
+  Return
+End If
+If InStr(doc.ToString(True), Chr(10)) = 0 Then
+  MsgBox "FAIL: pretty serializer"
+  Return
+End If
+MsgBox "PASS: JSON.Parse, JSONParse, New JSON, lookup, edit, serialize"

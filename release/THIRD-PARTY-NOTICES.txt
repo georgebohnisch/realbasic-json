@@ -1,0 +1,13 @@
+REALBasic JSON
+Third-Party Notices
+
+yyjson 0.11.1 is included under its MIT license below. The build uses a
+Classic CodeWarrior compatibility change to the vendored header.
+
+The plug-in contains compiled REALbasic SDK glue from a locally supplied
+SDK. That glue retains its owner's terms. The original project MIT
+license covers the plug-in code and the Classic runtime compatibility code.
+Transfer and export are subject to applicable U.S. software export regulations.
+
+yyjson
+------

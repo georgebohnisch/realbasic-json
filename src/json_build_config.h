@@ -1,0 +1,13 @@
+#ifndef REALBASIC_JSON_BUILD_CONFIG_H
+#define REALBASIC_JSON_BUILD_CONFIG_H
+
+/* Keep the yyjson translation unit inside CodeWarrior Pro 8's C dialect. */
+#define YYJSON_DISABLE_INCR_READER 1
+#define YYJSON_DISABLE_UTILS 1
+#define YYJSON_DISABLE_NON_STANDARD 1
+#define YYJSON_DISABLE_UNALIGNED_MEMORY_ACCESS 1
+#define YYJSON_DISABLE_FILE 1
+#define YYJSON_HAS_STDINT_H 0
+#define YYJSON_HAS_STDBOOL_H 0
+
+#endif

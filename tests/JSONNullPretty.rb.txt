@@ -1,0 +1,7 @@
+Dim doc As JSON
+doc = JSONParse("{""x"":null}")
+If doc.HasKey("x") And doc.Value("x").IsNull And InStr(doc.ToString(True), Chr(10)) > 0 Then
+  MsgBox "PASS null and pretty"
+Else
+  MsgBox "FAIL null or pretty"
+End If

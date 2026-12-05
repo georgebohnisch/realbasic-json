@@ -1,0 +1,502 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RBProject version="5.5.5">
+  <block type="Project" ID="0">
+    <ProjectSavedInVers>5.5</ProjectSavedInVers>
+    <ProjMgrUser></ProjMgrUser>
+    <ProjMgrServer></ProjMgrServer>
+    <MajorVersion>1</MajorVersion>
+    <MinorVersion>0</MinorVersion>
+    <SubVersion>0</SubVersion>
+    <Release>0</Release>
+    <NonRelease>0</NonRelease>
+    <Region>0</Region>
+    <ShortVersion></ShortVersion>
+    <LongVersion></LongVersion>
+    <InfoVersion></InfoVersion>
+    <DefaultViewID>-417027368</DefaultViewID>
+    <ProjectType>0</ProjectType>
+    <DefaultLanguage>0</DefaultLanguage>
+    <CurrentLanguage>0</CurrentLanguage>
+    <DefaultEncoding>134217984</DefaultEncoding>
+    <BuildFlags>5</BuildFlags>
+    <BuildCarbonExecutableFormat>0</BuildCarbonExecutableFormat>
+    <Icon>
+ </Icon>
+    <ColorPalette>
+      <ItemFlags>0</ItemFlags>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+      <Element>-1</Element>
+    </ColorPalette>
+    <MacCreator>????</MacCreator>
+    <BuildMacName>JSON Validator</BuildMacName>
+    <BuildCarbonName>JSON Validator</BuildCarbonName>
+    <BuildSize>4194304</BuildSize>
+    <BuildMinSize>2097152</BuildMinSize>
+    <BuildSizeAsString>4096</BuildSizeAsString>
+    <BuildMinSizeAsString>2048</BuildMinSizeAsString>
+    <WinMDICaption>JSON Validator</WinMDICaption>
+    <BuildWinName>JSON Validator.exe</BuildWinName>
+    <BuildWinMDI>0</BuildWinMDI>
+    <BuildLinuxX86Name>JSONValidator</BuildLinuxX86Name>
+    <EditBounds>
+      <Rect left="200" top="50" width="200" height="190"></Rect>
+    </EditBounds>
+    <FileType>
+      <ItemName>text</ItemName>
+      <MacCreator>R*ch</MacCreator>
+      <ItemType>TEXT</ItemType>
+      <ItemDef></ItemDef>
+      <ItemFlags>0</ItemFlags>
+    </FileType>
+  </block>
+  <block type="Window" ID="-417027368">
+    <ObjName>Window1</ObjName>
+    <ObjContainerID>0</ObjContainerID>
+    <EditBounds>
+      <Rect left="95" top="75" width="545" height="405"></Rect>
+    </EditBounds>
+    <EditSplit>181</EditSplit>
+    <BrowserPositionGroup>
+      <BrowserPositionElement>
+        <ScreenKey>100000721</ScreenKey>
+        <EditBounds>
+          <Rect left="95" top="75" width="545" height="405"></Rect>
+        </EditBounds>
+        <EditSplit>181</EditSplit>
+      </BrowserPositionElement>
+    </BrowserPositionGroup>
+    <LastPositionH>151</LastPositionH>
+    <LastPositionV>134</LastPositionV>
+    <PropertyVal Name="Name">Window1</PropertyVal>
+    <PropertyVal Name="Frame">0</PropertyVal>
+    <PropertyVal Name="Composite">False</PropertyVal>
+    <PropertyVal Name="HasBackColor">False</PropertyVal>
+    <PropertyVal Name="BackColor">16777215</PropertyVal>
+    <PropertyVal Name="Backdrop">0</PropertyVal>
+    <PropertyVal Name="Title">JSON Validator</PropertyVal>
+    <PropertyVal Name="Visible">True</PropertyVal>
+    <PropertyVal Name="FullScreen">False</PropertyVal>
+    <PropertyVal Name="MenuBarVisible">True</PropertyVal>
+    <PropertyVal Name="CloseBox">True</PropertyVal>
+    <PropertyVal Name="GrowIcon">False</PropertyVal>
+    <PropertyVal Name="LiveResize">False</PropertyVal>
+    <PropertyVal Name="ZoomIcon">False</PropertyVal>
+    <PropertyVal Name="BalloonHelp"></PropertyVal>
+    <PropertyVal Name="MacProcID">0</PropertyVal>
+    <PropertyVal Name="MenuBar">-417027369</PropertyVal>
+    <PropertyVal Name="Placement">0</PropertyVal>
+    <PropertyVal Name="Width">500</PropertyVal>
+    <PropertyVal Name="Height">378</PropertyVal>
+    <PropertyVal Name="MinWidth">64</PropertyVal>
+    <PropertyVal Name="MinHeight">64</PropertyVal>
+    <PropertyVal Name="MaxWidth">32000</PropertyVal>
+    <PropertyVal Name="MaxHeight">32000</PropertyVal>
+    <FormDefn>
+      <ObjName>Window1</ObjName>
+      <ObjSize>148</ObjSize>
+      <Superclass>Window</Superclass>
+      <IsInterface>0</IsInterface>
+    </FormDefn>
+    <ControlBehavior>
+      <ObjName></ObjName>
+      <ObjSize>128</ObjSize>
+      <Superclass>StaticText</Superclass>
+      <IsInterface>0</IsInterface>
+    </ControlBehavior>
+    <Control>
+      <ControlClass>StaticText</ControlClass>
+      <ItemName>StaticText</ItemName>
+      <PropertyVal Name="Name">InputLabel</PropertyVal>
+      <PropertyVal Name="Index">-2147483648</PropertyVal>
+      <PropertyVal Name="TabPanelIndex">0</PropertyVal>
+      <PropertyVal Name="Visible">True</PropertyVal>
+      <PropertyVal Name="Left">18</PropertyVal>
+      <PropertyVal Name="Top">16</PropertyVal>
+      <PropertyVal Name="Width">462</PropertyVal>
+      <PropertyVal Name="Height">19</PropertyVal>
+      <PropertyVal Name="Enabled">True</PropertyVal>
+      <PropertyVal Name="TextFont">System</PropertyVal>
+      <PropertyVal Name="TextSize">12</PropertyVal>
+      <PropertyVal Name="Text">JSON input</PropertyVal>
+      <PropertyVal Name="Bold">True</PropertyVal>
+      <ControlIndex>0</ControlIndex>
+    </Control>
+    <ControlBehavior>
+      <ObjName></ObjName>
+      <ObjSize>128</ObjSize>
+      <Superclass>EditField</Superclass>
+      <IsInterface>0</IsInterface>
+    </ControlBehavior>
+    <Control>
+      <ControlClass>EditField</ControlClass>
+      <ItemName>EditField</ItemName>
+      <PropertyVal Name="Name">JSONInput</PropertyVal>
+      <PropertyVal Name="Index">-2147483648</PropertyVal>
+      <PropertyVal Name="TabPanelIndex">0</PropertyVal>
+      <PropertyVal Name="Visible">True</PropertyVal>
+      <PropertyVal Name="Left">18</PropertyVal>
+      <PropertyVal Name="Top">42</PropertyVal>
+      <PropertyVal Name="Width">464</PropertyVal>
+      <PropertyVal Name="Height">277</PropertyVal>
+      <PropertyVal Name="Enabled">True</PropertyVal>
+      <PropertyVal Name="TextFont">Monaco</PropertyVal>
+      <PropertyVal Name="TextSize">12</PropertyVal>
+      <PropertyVal Name="MultiLine">True</PropertyVal>
+      <PropertyVal Name="ScrollbarVertical">True</PropertyVal>
+      <PropertyVal Name="Border">True</PropertyVal>
+      <PropertyVal Name="Text">{&#13;  "company": "Apple Computer, Inc.",&#13;  "address": {&#13;    "street": "1 Infinite Loop",&#13;    "city": "Cupertino",&#13;    "state": "CA",&#13;    "zip": "95014"&#13;  },&#13;  "products": [&#13;    "iMac",&#13;    "Power Mac G4",&#13;    "iBook"&#13;  ]&#13;}</PropertyVal>
+      <ControlIndex>1</ControlIndex>
+    </Control>
+    <ControlBehavior>
+      <ObjName></ObjName>
+      <ObjSize>128</ObjSize>
+      <Superclass>StaticText</Superclass>
+      <IsInterface>0</IsInterface>
+    </ControlBehavior>
+    <Control>
+      <ControlClass>StaticText</ControlClass>
+      <ItemName>StaticText</ItemName>
+      <PropertyVal Name="Name">ResultLabel</PropertyVal>
+      <PropertyVal Name="Index">-2147483648</PropertyVal>
+      <PropertyVal Name="TabPanelIndex">0</PropertyVal>
+      <PropertyVal Name="Visible">True</PropertyVal>
+      <PropertyVal Name="Left">18</PropertyVal>
+      <PropertyVal Name="Top">339</PropertyVal>
+      <PropertyVal Name="Width">336</PropertyVal>
+      <PropertyVal Name="Height">20</PropertyVal>
+      <PropertyVal Name="Enabled">True</PropertyVal>
+      <PropertyVal Name="TextFont">System</PropertyVal>
+      <PropertyVal Name="TextSize">12</PropertyVal>
+      <PropertyVal Name="Text"></PropertyVal>
+      <PropertyVal Name="Bold">True</PropertyVal>
+      <ControlIndex>2</ControlIndex>
+    </Control>
+    <ControlBehavior>
+      <ObjName></ObjName>
+      <ObjSize>128</ObjSize>
+      <Superclass>PushButton</Superclass>
+      <IsInterface>0</IsInterface>
+      <HookInstance>
+        <TextEncoding>1536</TextEncoding>
+        <ItemName>Action</ItemName>
+        <ItemSource>
+          <StartSelRow>0</StartSelRow>
+          <StartSelCol>0</StartSelCol>
+          <EndSelRow>0</EndSelRow>
+          <EndSelCol>0</EndSelCol>
+          <TextEncoding>134217984</TextEncoding>
+          <SourceLine>Sub Action()</SourceLine>
+          <SourceLine>  Dim doc As JSON</SourceLine>
+          <SourceLine>  doc = JSON.Parse(ConvertEncoding(JSONInput.Text, Encodings.UTF8))</SourceLine>
+          <SourceLine>  If doc.IsValid Then</SourceLine>
+          <SourceLine>    ResultLabel.Text = "Valid JSON"</SourceLine>
+          <SourceLine>  Else</SourceLine>
+          <SourceLine>    ResultLabel.Text = "Invalid JSON at byte " + Str(doc.ErrorOffset) + ": " + doc.ErrorMessage</SourceLine>
+          <SourceLine>  End If</SourceLine>
+          <SourceLine>End Sub</SourceLine>
+        </ItemSource>
+      </HookInstance>
+    </ControlBehavior>
+    <Control>
+      <ControlClass>PushButton</ControlClass>
+      <ItemName>PushButton</ItemName>
+      <PropertyVal Name="Name">ValidateButton</PropertyVal>
+      <PropertyVal Name="Index">-2147483648</PropertyVal>
+      <PropertyVal Name="TabPanelIndex">0</PropertyVal>
+      <PropertyVal Name="Visible">True</PropertyVal>
+      <PropertyVal Name="Left">363</PropertyVal>
+      <PropertyVal Name="Top">337</PropertyVal>
+      <PropertyVal Name="Width">119</PropertyVal>
+      <PropertyVal Name="Height">24</PropertyVal>
+      <PropertyVal Name="Enabled">True</PropertyVal>
+      <PropertyVal Name="TextFont">System</PropertyVal>
+      <PropertyVal Name="TextSize">12</PropertyVal>
+      <PropertyVal Name="Caption">Validate JSON</PropertyVal>
+      <ControlIndex>3</ControlIndex>
+    </Control>
+  </block>
+  <block type="Menu" ID="-417027369">
+    <ObjName>MenuBar1</ObjName>
+    <ObjContainerID>0</ObjContainerID>
+    <EditBounds>
+      <Rect left="100" top="100" width="300" height="200"></Rect>
+    </EditBounds>
+    <MenuItem>
+      <ItemSpecialMenu>1</ItemSpecialMenu>
+      <ItemName></ItemName>
+      <ItemText></ItemText>
+      <ItemIndex>-2147483648</ItemIndex>
+      <ItemShortcut></ItemShortcut>
+      <ItemHelp></ItemHelp>
+      <ItemDisabledHelp></ItemDisabledHelp>
+      <ItemStyle>0</ItemStyle>
+      <TextEncoding>131072</TextEncoding>
+      <ItemFlags>0</ItemFlags>
+      <MenuAutoEnable>1</MenuAutoEnable>
+      <ObjName></ObjName>
+      <ObjSize>76</ObjSize>
+      <Superclass>MenuItem</Superclass>
+      <IsInterface>0</IsInterface>
+      <MenuItem>
+        <ItemSpecialMenu>2</ItemSpecialMenu>
+        <ItemName></ItemName>
+        <ItemText></ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut></ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>131072</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+    </MenuItem>
+    <MenuItem>
+      <ItemSpecialMenu>0</ItemSpecialMenu>
+      <ItemName>FileMenu</ItemName>
+      <ItemText>&amp;File</ItemText>
+      <ItemIndex>-2147483648</ItemIndex>
+      <ItemShortcut></ItemShortcut>
+      <ItemHelp></ItemHelp>
+      <ItemDisabledHelp></ItemDisabledHelp>
+      <ItemStyle>0</ItemStyle>
+      <TextEncoding>134217984</TextEncoding>
+      <ItemFlags>0</ItemFlags>
+      <MenuAutoEnable>1</MenuAutoEnable>
+      <ObjName></ObjName>
+      <ObjSize>76</ObjSize>
+      <Superclass>MenuItem</Superclass>
+      <IsInterface>0</IsInterface>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName>FileQuit</ItemName>
+        <ItemText>Quit</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut>Q</ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>QuitMenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>2</ItemSpecialMenu>
+        <ItemName></ItemName>
+        <ItemText></ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut></ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>131072</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+    </MenuItem>
+    <MenuItem>
+      <ItemSpecialMenu>0</ItemSpecialMenu>
+      <ItemName>EditMenu</ItemName>
+      <ItemText>&amp;Edit</ItemText>
+      <ItemIndex>-2147483648</ItemIndex>
+      <ItemShortcut></ItemShortcut>
+      <ItemHelp></ItemHelp>
+      <ItemDisabledHelp></ItemDisabledHelp>
+      <ItemStyle>0</ItemStyle>
+      <TextEncoding>134217984</TextEncoding>
+      <ItemFlags>0</ItemFlags>
+      <MenuAutoEnable>1</MenuAutoEnable>
+      <ObjName></ObjName>
+      <ObjSize>76</ObjSize>
+      <Superclass>MenuItem</Superclass>
+      <IsInterface>0</IsInterface>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName>EditUndo</ItemName>
+        <ItemText>&amp;Undo</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut>Z</ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName></ItemName>
+        <ItemText>-</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut></ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName>EditCut</ItemName>
+        <ItemText>Cu&amp;t</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut>X</ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName>EditCopy</ItemName>
+        <ItemText>&amp;Copy</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut>C</ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName>EditPaste</ItemName>
+        <ItemText>&amp;Paste</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut>V</ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>0</ItemSpecialMenu>
+        <ItemName>EditClear</ItemName>
+        <ItemText>Clear</ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut></ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>134217984</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+      <MenuItem>
+        <ItemSpecialMenu>2</ItemSpecialMenu>
+        <ItemName></ItemName>
+        <ItemText></ItemText>
+        <ItemIndex>-2147483648</ItemIndex>
+        <ItemShortcut></ItemShortcut>
+        <ItemHelp></ItemHelp>
+        <ItemDisabledHelp></ItemDisabledHelp>
+        <ItemStyle>0</ItemStyle>
+        <TextEncoding>131072</TextEncoding>
+        <ItemFlags>0</ItemFlags>
+        <MenuAutoEnable>1</MenuAutoEnable>
+        <ObjName></ObjName>
+        <ObjSize>76</ObjSize>
+        <Superclass>MenuItem</Superclass>
+        <IsInterface>0</IsInterface>
+      </MenuItem>
+    </MenuItem>
+    <MenuItem>
+      <ItemSpecialMenu>2</ItemSpecialMenu>
+      <ItemName></ItemName>
+      <ItemText></ItemText>
+      <ItemIndex>-2147483648</ItemIndex>
+      <ItemShortcut></ItemShortcut>
+      <ItemHelp></ItemHelp>
+      <ItemDisabledHelp></ItemDisabledHelp>
+      <ItemStyle>0</ItemStyle>
+      <TextEncoding>131072</TextEncoding>
+      <ItemFlags>0</ItemFlags>
+      <MenuAutoEnable>1</MenuAutoEnable>
+      <ObjName></ObjName>
+      <ObjSize>76</ObjSize>
+      <Superclass>MenuItem</Superclass>
+      <IsInterface>0</IsInterface>
+    </MenuItem>
+  </block>
+  <block type="Module" ID="-417027370">
+    <ObjName>App</ObjName>
+    <ObjContainerID>0</ObjContainerID>
+    <EditBounds>
+      <Rect left="95" top="75" width="545" height="405"></Rect>
+    </EditBounds>
+    <EditSplit>-1000</EditSplit>
+    <BrowserPositionGroup>
+      <BrowserPositionElement>
+        <ScreenKey>100000721</ScreenKey>
+        <EditBounds>
+          <Rect left="95" top="75" width="545" height="405"></Rect>
+        </EditBounds>
+        <EditSplit>-1000</EditSplit>
+      </BrowserPositionElement>
+    </BrowserPositionGroup>
+    <IsClass>1</IsClass>
+    <ObjName>App</ObjName>
+    <ObjSize>52</ObjSize>
+    <Superclass>Application</Superclass>
+    <IsInterface>0</IsInterface>
+    <Interfaces></Interfaces>
+    <IsApplicationObject>1</IsApplicationObject>
+    <PropertyVal Name="MenuBar">-417027369</PropertyVal>
+  </block>
+</RBProject>

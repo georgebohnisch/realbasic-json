@@ -1,0 +1,6 @@
+Dim doc As JSON
+Dim replacement As JSON
+doc = JSONParse("{""s"":""Ada""}")
+replacement = JSONParse("""Grace""")
+doc.Value("s") = replacement
+MsgBox doc.Value("s").StringValue

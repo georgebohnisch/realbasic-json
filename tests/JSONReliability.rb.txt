@@ -1,0 +1,128 @@
+' PushButton Action for the Classic edit-storage and encoding tests.
+Dim doc As JSON
+Dim branch As JSON
+Dim items As JSON
+Dim secondView As JSON
+Dim leaf As JSON
+Dim seedValue As JSON
+Dim payload As JSON
+Dim held As JSON
+Dim invalid As JSON
+Dim accent As String
+Dim text As String
+Dim encoded As String
+Dim parseMessage As String
+Dim i As Integer
+
+doc = JSON.Parse("{""branch"":{""items"":[{""tag"":""kept""}]},""seed"":true}")
+branch = doc.Value("branch")
+items = branch.Value("items")
+secondView = branch.Value("items")
+leaf = items.Value(0)
+seedValue = doc.Value("seed")
+If Not doc.Remove("branch") Then
+  MsgBox "FAIL: remove branch"
+  Return
+End If
+For i = 1 To 12000
+  If Not leaf.SetValue("flag", seedValue) Then
+    MsgBox "FAIL: repeated edits " + Str(i) + " " + leaf.LastErrorMessage
+    Return
+  End If
+Next
+If Not leaf.SetString("tag", "updated") Or Not items.Append(JSON.NewNull) Then
+  MsgBox "FAIL: edit detached views"
+  Return
+End If
+If secondView.Count <> 2 Or doc.HasKey("branch") Then
+  MsgBox "FAIL: alias or original document changed"
+  Return
+End If
+If branch.Value("items").Value(0).Value("tag").StringValue <> "updated" Then
+  MsgBox "FAIL: detached ancestor lost its child"
+  Return
+End If
+If Not secondView.Value(0).Value("flag").BooleanValue Then
+  MsgBox "FAIL: original source value lost during compaction"
+  Return
+End If
+
+text = "x"
+For i = 1 To 16
+  text = text + text
+Next
+payload = JSON.FromString(text)
+items = JSON.NewArray
+If Not items.Append(payload) Then
+  MsgBox "FAIL: initial large append"
+  Return
+End If
+held = items.Value(0)
+If Not items.Clear Then
+  MsgBox "FAIL: Clear"
+  Return
+End If
+If items.Append(payload) Or InStr(items.LastErrorMessage, "storage limit") = 0 Then
+  MsgBox "FAIL: retained storage limit or diagnostic"
+  Return
+End If
+If LenB(held.StringValue) <> 65536 Or items.Count <> 0 Then
+  MsgBox "FAIL: rejected edit changed a view"
+  Return
+End If
+held = Nil
+If Not items.Append(payload) Or Len(items.LastErrorMessage) <> 0 Then
+  MsgBox "FAIL: reclaim after releasing view"
+  Return
+End If
+items.Value(1) = JSON.NewNull
+If InStr(items.LastErrorMessage, "index") = 0 Or items.Count <> 1 Then
+  MsgBox "FAIL: assignment diagnostic"
+  Return
+End If
+
+accent = DefineEncoding(ChrB(195) + ChrB(169), Encodings.UTF8)
+doc = JSON.NewObject
+If Not doc.SetString(accent, accent) Then
+  MsgBox "FAIL: UTF-8 key and value input"
+  Return
+End If
+If Len(doc.KeyAt(0)) <> 1 Or LenB(doc.KeyAt(0)) <> 2 Then
+  MsgBox "FAIL: UTF-8 KeyAt encoding"
+  Return
+End If
+text = doc.Value(accent).StringValue
+If Len(text) <> 1 Or LenB(text) <> 2 Or text <> accent Then
+  MsgBox "FAIL: UTF-8 StringValue encoding"
+  Return
+End If
+encoded = doc.ToString
+If LenB(encoded) <> Len(encoded) + 2 Then
+  MsgBox "FAIL: UTF-8 ToString encoding"
+  Return
+End If
+If JSON.Parse(encoded).Value(accent).StringValue <> accent Then
+  MsgBox "FAIL: UTF-8 serialization round trip"
+  Return
+End If
+If doc.SetString("bad", ChrB(255)) Or InStr(doc.LastErrorMessage, "UTF-8") = 0 Then
+  MsgBox "FAIL: invalid UTF-8 edit diagnostic"
+  Return
+End If
+If Not doc.IsValid Or Len(doc.ErrorMessage) <> 0 Then
+  MsgBox "FAIL: rejected edit changed parse status"
+  Return
+End If
+
+invalid = JSON.Parse("{")
+parseMessage = invalid.ErrorMessage
+encoded = invalid.ToString
+If Len(encoded) <> 0 Or InStr(invalid.LastErrorMessage, "serialize") = 0 Then
+  MsgBox "FAIL: serialization error diagnostic"
+  Return
+End If
+If Len(parseMessage) = 0 Or invalid.ErrorMessage <> parseMessage Then
+  MsgBox "FAIL: serialization changed parse error"
+  Return
+End If
+MsgBox "PASS: repeated edits, retained views, cleared budget, diagnostics and UTF-8"

@@ -1,0 +1,5 @@
+Dim doc As JSON
+Dim child As JSON
+doc = JSONParse("{""a"":[9007199254740993]}")
+child = doc.Value("a").Value(0)
+MsgBox child.NumberToken

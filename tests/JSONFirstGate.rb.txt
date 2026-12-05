@@ -1,0 +1,7 @@
+Dim doc As JSON
+doc = JSON.Parse("{""a"":1}")
+If doc Is Nil Then
+  MsgBox "FAIL: Parse returned Nil"
+  Return
+End If
+MsgBox doc.ToString

@@ -1,0 +1,151 @@
+' PushButton Action for the Classic JSON API.
+Dim doc As JSON
+Dim items As JSON
+Dim value As JSON
+Dim saved As JSON
+Dim view As JSON
+Dim integral As Integer
+Dim i As Integer
+Dim fractional As Double
+Dim roundTrip As Double
+Dim text As String
+Dim encoded As String
+
+doc = JSON.NewObject
+items = JSON.NewArray
+value = JSON.NewNull
+If Not doc.IsObject Or Not items.IsArray Or Not value.IsNull Then
+  MsgBox "FAIL: object, array or null construction"
+  Return
+End If
+If Not items.Append(value) Then
+  MsgBox "FAIL: append"
+  Return
+End If
+If Not items.Insert(0, JSON.FromBoolean(True)) Then
+  MsgBox "FAIL: insert"
+  Return
+End If
+If items.Count <> 2 Or Not items.Value(0).IsBoolean Or Not items.Value(0).BooleanValue Then
+  MsgBox "FAIL: array order or Boolean"
+  Return
+End If
+items.Value(1) = JSON.FromInteger(-17)
+value = items.Value(1)
+If Not value.TryInteger(integral) Or integral <> -17 Or value.IntegerValue <> -17 Then
+  MsgBox "FAIL: array assignment or Integer"
+  Return
+End If
+If Not items.SetValue(1, JSON.FromDouble(1.25)) Then
+  MsgBox "FAIL: SetValue with index"
+  Return
+End If
+value = items.Value(1)
+If Not value.TryDouble(fractional) Or fractional <> 1.25 Or value.DoubleValue <> 1.25 Then
+  MsgBox "FAIL: Double conversion"
+  Return
+End If
+If items.SetValue(2, value) Or items.Insert(-1, value) Then
+  MsgBox "FAIL: bad array index accepted"
+  Return
+End If
+If Not items.Remove(0) Or items.Count <> 1 Then
+  MsgBox "FAIL: array removal"
+  Return
+End If
+
+value = JSON.FromNumber("9007199254740993")
+If Not value.IsNumber Or value.NumberToken <> "9007199254740993" Then
+  MsgBox "FAIL: exact number construction"
+  Return
+End If
+If value.TryInteger(integral) Or integral <> -17 Then
+  MsgBox "FAIL: overflow changed the Integer"
+  Return
+End If
+value = JSON.FromNumber("1e999")
+If value.TryDouble(fractional) Or fractional <> 1.25 Then
+  MsgBox "FAIL: overflow changed the Double"
+  Return
+End If
+value = JSON.FromNumber("01")
+If value.IsValid Or Len(value.ErrorMessage) = 0 Then
+  MsgBox "FAIL: malformed number accepted"
+  Return
+End If
+value = JSON.FromNumber("18446744073709551615")
+If Not value.TryDouble(fractional) Or fractional <> 18446744073709551616.0 Then
+  MsgBox "FAIL: large unsigned number conversion"
+  Return
+End If
+value = JSON.FromNumber("4.9406564584124654e-324")
+If Not value.TryDouble(fractional) Or fractional <= 0 Then
+  MsgBox "FAIL: smallest positive Double"
+  Return
+End If
+value = JSON.FromDouble(fractional)
+If Not value.TryDouble(roundTrip) Or roundTrip <> fractional Then
+  MsgBox "FAIL: subnormal Double round trip"
+  Return
+End If
+value = JSON.Parse("[1,]")
+If value.IsValid Or Len(value.ErrorMessage) = 0 Or value.ErrorOffset < 2 Then
+  MsgBox "FAIL: trailing comma validation"
+  Return
+End If
+value = JSON.Parse(Chr(34) + ChrB(192) + ChrB(128) + Chr(34))
+If value.IsValid Or Len(value.ErrorMessage) = 0 Then
+  MsgBox "FAIL: invalid UTF-8 validation"
+  Return
+End If
+text = "A" + ChrB(0) + "B"
+value = JSON.FromString(text)
+If Not value.IsString Or LenB(value.StringValue) <> 3 Or value.StringValue <> text Then
+  MsgBox "FAIL: embedded NUL string"
+  Return
+End If
+If Not doc.SetValue("items", items) Then
+  MsgBox "FAIL: SetValue with key"
+  Return
+End If
+doc.Value("text") = value
+If doc.Count <> 2 Or doc.KeyAt(1) <> "text" Or doc.MemberAt(1).StringValue <> text Then
+  MsgBox "FAIL: member enumeration"
+  Return
+End If
+view = doc.Value("items")
+saved = doc.Clone
+If Not view.Clear Or view.Count <> 0 Or saved.Value("items").Count <> 1 Then
+  MsgBox "FAIL: live view or independent clone"
+  Return
+End If
+If Not doc.Remove("items") Or doc.HasKey("items") Or doc.Remove("items") Then
+  MsgBox "FAIL: object removal"
+  Return
+End If
+value = doc.Value("missing")
+If value <> Nil Then
+  MsgBox "FAIL: missing lookup"
+  Return
+End If
+encoded = doc.ToString
+value = JSON.Parse(encoded)
+If Not value.IsValid Or value.Value("text").StringValue <> text Then
+  MsgBox "FAIL: serialization round trip"
+  Return
+End If
+If InStr(doc.ToString(True), Chr(10)) = 0 Then
+  MsgBox "FAIL: pretty serialization"
+  Return
+End If
+text = "[0"
+For i = 1 To 512
+  text = text + ",0"
+Next
+text = text + "]"
+value = JSON.Parse(text)
+If Not value.IsValid Or value.Count <> 513 Or value.ToString <> text Then
+  MsgBox "FAIL: array allocation growth"
+  Return
+End If
+MsgBox "PASS: JSON validation, numbers, creation, editing, cloning and output"

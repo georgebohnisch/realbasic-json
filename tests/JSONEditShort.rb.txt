@@ -1,0 +1,5 @@
+Dim doc As JSON
+doc = JSONParse("{""name"":""Ada""}")
+If doc.SetString("name", "Grace") Then
+  MsgBox doc.ToString + Chr(13) + doc.ToString(True)
+End If

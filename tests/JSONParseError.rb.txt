@@ -1,0 +1,7 @@
+Dim doc As JSON
+doc = JSONParse("{")
+If doc.IsValid Then
+  MsgBox "FAIL: invalid JSON accepted"
+Else
+  MsgBox doc.ErrorMessage + " at " + Str(doc.ErrorOffset)
+End If

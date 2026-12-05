@@ -1,0 +1,17 @@
+' Paste into a PushButton Action in REALbasic 5.5.5.
+Dim doc As JSON
+Dim text As String
+text = "{""company"":""Apple Computer, Inc."","
+text = text + """address"":{""street"":""1 Infinite Loop"","
+text = text + """city"":""Cupertino"",""state"":""CA"",""zip"":""95014""},"
+text = text + """products"":[""iMac"",""Power Mac G4""]}"
+doc = JSON.Parse(text)
+If Not doc.IsValid Then
+  MsgBox doc.ErrorMessage + " at byte " + Str(doc.ErrorOffset)
+  Return
+End If
+If Not doc.Value("products").Append(JSON.FromString("iBook")) Then
+  MsgBox "Could not add the iBook."
+  Return
+End If
+MsgBox ReplaceAll(doc.ToString(True), Chr(10), Chr(13))
